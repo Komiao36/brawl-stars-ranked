@@ -953,7 +953,7 @@
     <div class="header-top">
       <div class="title-group">
         <h1>Brawl Stars Ranked — Duo Draft & Live Counter</h1>
-        <p>AshBS 2026 Meta • Colt Removed • Otis Max Lv11 • Buffie & Meeple HC Priority</p>
+        <p>AshBS 2026 Meta • 22 Lv11 Roster (Colt Restored) • Otis Max Lv11 • Buffie & Meeple HC Priority</p>
       </div>
       <div class="view-switch" id="viewSwitch" role="tablist">
         <button class="vtab active" data-view="counter" role="tab" aria-selected="true">⚡ Live Counter Picker</button>
@@ -1069,9 +1069,9 @@
 <script>
 const norm = s => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
-// User's Max Lv11 Pool (Colt removed, Otis Max Lv11)
+// User's Max Lv11 Pool (22 Brawlers — Colt Restored, Otis Max Lv11)
 const MY_SET = new Set([
-  "otis","amber","angelo","brock","8bit","pearl","rico","colette","emz",
+  "otis","amber","angelo","brock","colt","8bit","pearl","rico","colette","emz",
   "jessie","nita","meeple","thunderfrogs","tick","bibi","frank","glowy",
   "wendy","edgar","mortis","gigi"
 ]);
@@ -1092,7 +1092,8 @@ const MY_BADGE = {
   "8bit": "⚡BF",
   colette: "⚡2BF",
   amber: "Free",
-  meeple: "HC"
+  meeple: "HC",
+  colt: "HC"
 };
 
 function getOwner(name) {
@@ -1132,11 +1133,12 @@ let dynIcons = {}, dynMaps = {}, spIcons = {}, gdIcons = {}, brawlerMeta = {};
 
 // Personalized Builds synced with AshBS 2026 + Your Buffies
 const BUILDS = {
-  nita:{sp:"Bear With Me",spN:"(⚡SP BF: overheals up to +2,000 bonus HP)",gd:"Faux Fur",gdN:"(⚡Gadget BF: 0.5s invincibility for Nita & Bear)",gr:["Speed","Damage"],tip:"You have both free Buffies! Run Bear With Me + Faux Fur for insane sustain in Gem/Ball/Hot Zone, or Bear Paws (+50% bear strike after stun) for burst.",heist:{sp:"Hyper Bear",spN:"(⚡SP BF: +25% Nita reload for 3s on bear drop)",gd:"Bear Paws",gdN:"(⚡Gadget BF: +50% burst / or Faux Fur for safe)",gr:["Speed","Damage"],tip:"Best Heist build: Hyper Bear + Speed/Damage shreds the safe and replaces Colt cleanly."}},
+  nita:{sp:"Bear With Me",spN:"(⚡SP BF: overheals up to +2,000 bonus HP)",gd:"Faux Fur",gdN:"(⚡Gadget BF: 0.5s invincibility for Nita & Bear)",gr:["Speed","Damage"],tip:"You have both free Buffies! Run Bear With Me + Faux Fur for insane sustain in Gem/Ball/Hot Zone, or Bear Paws (+50% bear strike after stun) for burst.",heist:{sp:"Hyper Bear",spN:"(⚡SP BF: +25% Nita reload for 3s on bear drop)",gd:"Bear Paws",gdN:"(⚡Gadget BF: +50% burst / or Faux Fur for safe)",gr:["Speed","Damage"],tip:"Best Heist build: Hyper Bear + Speed/Damage shreds the safe alongside Colt and Colette."}},
   emz:{sp:"Bad Karma",spN:"(⚡SP BF: 6★ S-Tier anti-tank melt)",gd:"Friendzoner",gdN:"(⚡Gadget BF: strong anti-dive peel)",gr:["Damage","Shield"],tip:"You own both Gadget & Star Power Buffies (and swap-friendly with Duo)! Save Friendzoner for diving assassins.",bush:{gr:["Speed","Vision"],tip:"Switch gears to Speed + Vision on bushy maps to reveal lanes effortlessly."}},
   colette:{sp:"Mass Tax",spN:"(⚡SP BF: 30% Super shield + steals 33% ammo / Push It for faster dash)",gd:"Gotcha!",gdN:"(⚡Gadget BF: overheal sustain / Na-ah! pierces walls vs squishies)",gr:["Damage","Shield"],tip:"You own both Gadget & Star Power Buffies! Mass Tax + Gotcha! steals 33% ammo & overheals to dominate tanks; swap to Push It + Na-ah! on walled/squishy maps.",heist:{sp:"Mass Tax",spN:"(⚡SP BF: Super shield + steals 33% ammo)",gd:"Gotcha!",gdN:"(⚡Gadget BF: overheal sustain)",gr:["Damage","Shield"],tip:"Always Mass Tax + Gotcha! in Heist—combine with Hypercharge Super to melt the safe."}},
   rico:{sp:"Robo Retreat",spN:"(⚡BF speed makes him uncatchable)",gd:"Multiball Launcher",gdN:"(⚡BF wall-bounce slow guarantees kills)",gr:["Damage","Shield"],tip:"Your Buffied Rico is a top 1st–3rd pick on walled maps (Pinball Dreams, Triple Dribble, Parallel Plays)."},
-  brock:{sp:"Rocket No. Four",spN:"(⚡BF 4th rocket wins sniper duels)",gd:"Rocket Laces",gdN:"(jump escape vs assassins)",gr:["Damage","Shield"],tip:"Your Buffied Brock runs Rocket Laces on open maps and swaps to Rocket Fuel whenever wall-break is needed.",wall:{gd:"Rocket Fuel",gdN:"(⚡wall-break — covers Colt's role)",tip:"Use Rocket Fuel early to blast open enemy cover for your team."}},
+  brock:{sp:"Rocket No. Four",spN:"(⚡BF 4th rocket wins sniper duels)",gd:"Rocket Laces",gdN:"(jump escape vs assassins)",gr:["Damage","Shield"],tip:"Your Buffied Brock runs Rocket Laces on open maps and swaps to Rocket Fuel whenever wall-break is needed.",wall:{gd:"Rocket Fuel",gdN:"(⚡wall-break on walled maps)",tip:"Use Rocket Fuel early to blast open enemy cover for your team."}},
+  colt:{sp:"Slick Boots",spN:"(HC — strafe speed, AshBS #1 pick)",gd:"Speedloader",gdN:"(instant ammo burst / Silver Bullet for wall-break)",gr:["Damage","Shield"],tip:"AshBS pick: Slick Boots + Speedloader shreds Heist safes and tanks; swap to Silver Bullet whenever you need wall-break.",wall:{gd:"Silver Bullet",gdN:"(wall-break — open direct lanes early)",tip:"Use Silver Bullet early to blast open enemy cover and create clean sightlines."}},
   "8bit":{sp:"Boosted Booster",spN:"(⚡BF must-pick: team DPS + radius)",gd:"Cheat Cartridge",gdN:"(safe teleport escape)",gr:["Health","Damage"],tip:"Your Buffied 8-Bit anchors mid; Health gear regens his massive HP pool fast.",bush:{gr:["Health","Vision"],tip:"AshBS bush tip: run Health + Vision on Kaboom Canyon and Hard Rock Mine."}},
   otis:{sp:"Ink Refills",spN:"(Max Lv11 — 4 ink drops, essential DPS & Super charge)",gd:"Phat Splatter",gdN:"(wide area-denial puddle)",gr:["Super Charge","Damage"],tip:"Max Lv11 anti-dive & anti-tank anchor! Hold Super to shut down diving assassins & tanks (Nori, Kit, Chuck, Edgar). Don't waste silence on low-value poke.",bush:{gr:["Vision","Damage"],tip:"Use Vision + Damage on bush maps to catch melee flanks early."},open:{gr:["Shield","Damage"],tip:"Use Shield + Damage on open maps to survive sniper poke."}},
   amber:{sp:"Wild Flames",spN:"(🆓 Ranked Free — 6★ S-Tier control)",gd:"Fire Starters",gdN:"(Dancing Flames vs assassins)",gr:["Damage","Shield"],tip:"Free in Ranked right now! Keep half ammo vs divers; swap to Dancing Flames against melee assassins.",bush:{gr:["Vision","Damage"],tip:"Run Vision + Damage and burn enemy cover bushes permanently with Super."}},
@@ -1157,7 +1159,7 @@ const BUILDS = {
   mrp:{sp:"Handle With Care",spN:"(bounce range)",gd:"Service Bell",gdN:"(buff porter)",gr:["Damage","Shield"],tip:"Duo's #1 Ranked win-rate counterpick—drains single-shot snipers dry."},
   sandy:{sp:"Rude Sands",spN:"(reveal + dmg)",gd:"Sweet Dreams",gdN:"(sleep stun)",gr:["Speed","Damage"],tip:"AshBS 2★: Low DPS—save as a situational late pick on heavy bush maps."},
   gale:{sp:"Freezing Snow",spN:"(6★ S-Tier toxic slow)",gd:"Twister",gdN:"(anti-assassin block)",gr:["Speed","Damage"],tip:"Duo's 6★ S-Tier core! Freezing Snow + Twister shuts down all tanks/divers.",open:{gr:["Health","Damage"],tip:"Use Health + Damage on open maps to recover his 8,000 HP fast."}},
-  griff:{sp:"Business Resilience",spN:"(heal every 2s)",gd:"Piggy Bank",gdN:"(wall-break — replaces your Colt)",gr:["Damage","Shield"],tip:"Duo's 5★ wall-break anchor! Let Duo handle wall-break on Heist/Ball while you play Nita/Colette/Rico."},
+  griff:{sp:"Business Resilience",spN:"(heal every 2s)",gd:"Piggy Bank",gdN:"(wall-break — pairs with Colt/Brock)",gr:["Damage","Shield"],tip:"Duo's 5★ wall-break anchor! Pairs with your Colt or Brock to open Heist/Ball maps while shredding tanks."},
   lou:{sp:"Hypothermia",spN:"(6★ S-Tier freeze + dmg cut)",gd:"Cryo Syrup",gdN:"(instant freeze + Super charge)",gr:["Damage","Super Charge"],tip:"Duo's 6★ S-Tier Hot Zone & Brawl Ball king—drop Super right on the objective."},
   hank:{sp:"It's Gonna Blow",spN:"(charge speed)",gd:"Barricade",gdN:"(40% shield)",gr:["Damage","Health"],tip:"4th–6th pick vs no-wall-break drafts & Mr. P (bubbles hit turret through walls)."},
   surge:{sp:"Serve Ice Cold",spN:"(keep Stage 2)",gd:"Power Shield",gdN:"(2 ammo + shield)",gr:["Damage","Speed"],tip:"Duo's 4★ anti-aggro counterpick."},
@@ -1190,14 +1192,14 @@ const MAPS = [
   {m:"gem",id:15000011,n:"Undermine",tags:["bush"],bans:["Bo","Tara","Mr. P","Leon","Cordelius"],early:["Amber","Emz","8-Bit","Otis","Gale","Chester","Pearl"],late:["Rico","Nita","Griff","Carl","Janet","Sandy"],p:"Free Amber burns flank bushes; 2BF Emz, Max Otis & BF 8-Bit control mid with Duo's Gale/Chester."},
 
   {m:"ball",id:15000132,n:"Center Stage",tags:["bush","ball"],bans:["Melodie","Doug","Jacky","Dynamike","Edgar"],early:["Amber","Otis","Emz","Rico","Nita","Lou","Gale"],late:["Chester","Colette","Griff","Surge","Sandy","Bibi","Frank"],p:"Full anti-tank lineup: Max Otis + your Emz/Rico/Nita/Colette + Duo's Lou/Gale/Chester."},
-  {m:"ball",id:15000118,n:"Pinball Dreams",tags:["wall","ball"],bans:["Melodie","Dynamike","Jacky","Doug","Shade"],early:["Rico","Otis","Lou","Griff","Gale","Amber","Colette"],late:["Emz","Nita","Chester","Surge","Barley","Thunder Frogs"],p:"No Colt needed—Duo's Griff opens walls while your BF Rico locks chokes or Max Otis/Colette shreds tanks."},
+  {m:"ball",id:15000118,n:"Pinball Dreams",tags:["wall","ball"],bans:["Melodie","Dynamike","Jacky","Doug","Shade"],early:["Rico","Otis","Colt","Lou","Griff","Gale","Amber"],late:["Colette","Emz","Nita","Chester","Surge","Barley","Thunder Frogs"],p:"Double wall-break (Colt + Duo's Griff) opens lanes cleanly, or lock chokes with BF Rico & Max Otis."},
   {m:"ball",id:15000050,n:"Sneaky Fields",tags:["bush","ball"],bans:["Doug","Jacky","El Primo","Melodie","Cordelius"],early:["Amber","Emz","Nita","Otis","Gale","Chester","Griff"],late:["Lou","Colette","Rico","Surge","Sandy","Frank"],p:"2BF Emz + 2BF Nita + Max Otis + Free Amber make melee rushers completely unplayable here."},
-  {m:"ball",id:15000025,n:"Triple Dribble",tags:["wall","ball"],bans:["Dynamike","Melodie","Jacky","Shade","Doug"],early:["Rico","Otis","Lou","Griff","Gale","Thunder Frogs","Brock"],late:["Nita","Hank","Barley","Willow","Amber","Chester"],p:"Break goal cover with BF Brock (Rocket Fuel) or Duo's Griff, or lock all 3 lanes with BF Rico & Otis."},
+  {m:"ball",id:15000025,n:"Triple Dribble",tags:["wall","ball"],bans:["Dynamike","Melodie","Jacky","Shade","Doug"],early:["Rico","Otis","Colt","Lou","Griff","Gale","Thunder Frogs"],late:["Brock","Nita","Hank","Barley","Willow","Amber","Chester"],p:"Break goal cover with Colt, BF Brock (Rocket Fuel), or Duo's Griff, or lock all 3 lanes with BF Rico & Otis."},
 
-  {m:"heist",id:15000072,n:"Bridge Too Far",tags:["open","heist"],bans:["Chuck","Piper","Mandy","Nani","Crow"],early:["Angelo","8-Bit","Brock","Belle","Vince","Carl"],late:["Colette","Eve","Penny","Mr. P"],p:"Max Angelo + BF 8-Bit/Brock dominate long lanes and boost safe DPS—no Colt needed."},
-  {m:"heist",id:15000053,n:"Hot Potato",tags:["wall","heist"],bans:["Chuck","Melodie","Crow","Edgar","Dynamike"],early:["Colette","Nita","Griff","Amber","Lou","Carl"],late:["Otis","8-Bit","Barley","Jessie","Edgar","Thunder Frogs"],p:"Colette + 2BF Nita (Hyper Bear) melt the safe while Duo's Griff handles wall-break; Otis counters divers late."},
-  {m:"heist",id:15000018,n:"Kaboom Canyon",tags:["wall","heist"],bans:["Chuck","Melodie","Crow","Edgar","Piper"],early:["8-Bit","Brock","Angelo","Griff","Belle","Carl"],late:["Colette","Nita","Eve","Jessie","Amber","Barley"],p:"Duo's Griff or your BF Brock (Rocket Fuel) opens walls; BF 8-Bit (Vision) & Angelo hold lanes."},
-  {m:"heist",id:15000019,n:"Safe Zone",tags:["open","heist"],bans:["Chuck","Melodie","Crow","Edgar","Nani"],early:["Angelo","8-Bit","Colette","Belle","Griff","Brock"],late:["Eve","Carl","Jessie","Spike","Gigi","Barley"],p:"Angelo controls water while BF 8-Bit & Colette shred the safe alongside Duo's Griff/Belle."},
+  {m:"heist",id:15000072,n:"Bridge Too Far",tags:["open","heist"],bans:["Chuck","Piper","Mandy","Nani","Crow"],early:["Angelo","8-Bit","Brock","Belle","Vince","Carl"],late:["Colt","Colette","Eve","Penny","Mr. P"],p:"Max Angelo + BF 8-Bit/Brock dominate long lanes and boost safe DPS; Colt shreds the safe late."},
+  {m:"heist",id:15000053,n:"Hot Potato",tags:["wall","heist"],bans:["Chuck","Melodie","Crow","Edgar","Dynamike"],early:["Colette","Colt","Nita","Griff","Amber","Lou","Carl"],late:["Otis","8-Bit","Barley","Jessie","Edgar","Thunder Frogs"],p:"Colt + Colette + 2BF Nita (Hyper Bear) melt the safe while Duo's Griff helps break walls; Otis counters divers late."},
+  {m:"heist",id:15000018,n:"Kaboom Canyon",tags:["wall","heist"],bans:["Chuck","Melodie","Crow","Edgar","Piper"],early:["Colt","8-Bit","Brock","Angelo","Griff","Belle","Carl"],late:["Colette","Nita","Eve","Jessie","Amber","Barley"],p:"Colt, BF Brock (Rocket Fuel), or Duo's Griff blasts open direct safe lanes; BF 8-Bit (Vision) & Angelo hold mid."},
+  {m:"heist",id:15000019,n:"Safe Zone",tags:["open","heist"],bans:["Chuck","Melodie","Crow","Edgar","Nani"],early:["Angelo","8-Bit","Colt","Colette","Belle","Griff","Brock"],late:["Eve","Carl","Jessie","Spike","Gigi","Barley"],p:"Angelo controls water while Colt, BF 8-Bit, & Colette shred the safe alongside Duo's Griff/Belle."},
 
   {m:"bounty",id:15000083,n:"Dry Season",tags:["open"],bans:["Piper","Mandy","Mr. P","Nani","Byron"],early:["Angelo","Brock","Pearl","Belle","Vince","Squeak"],late:["Mr. P","Meeple","Sprout","Tick","Eve"],p:"Open with Angelo, BF Brock, or Pearl + Duo's Vince/Belle; drop Mr. P late vs single-shot snipers."},
   {m:"bounty",id:15000022,n:"Hideout",tags:["open"],bans:["Piper","Mandy","Byron","Gus","Nani"],early:["Brock","Pearl","Angelo","Vince","Belle","Wendy"],late:["Mr. P","Thunder Frogs","Meeple","Sprout","Tick","Mortis"],p:"Start with BF Brock/Pearl/Angelo + Duo's Vince/Belle; Mr. P is the #1 win-rate late pick here."},
@@ -1221,12 +1223,12 @@ const MAPS = [
 // punishes: brawlers from You+Duo pool that should NOT be drafted into this enemy
 const ENEMIES = [
   // Tanks
-  {n:"Frank", r:"tank", weakTo:["Colette","Gale","Lou","Chester","Emz","Otis","Griff","Amber","Surge"], punishes:["Tick","Sprout","Mortis","Meeple"], note:"Massive HP feeds Colette/Lou/Chester Supers and gets melted by Emz/Gale."},
+  {n:"Frank", r:"tank", weakTo:["Colette","Gale","Lou","Chester","Emz","Otis","Griff","Colt","Amber","Surge"], punishes:["Tick","Sprout","Mortis","Meeple"], note:"Massive HP feeds Colette/Lou/Chester Supers and gets melted by Emz/Gale/Colt."},
   {n:"Doug", r:"tank", weakTo:["Emz","Gale","Lou","Colette","Chester","Otis","Amber","Griff","Surge"], punishes:["Mortis","Edgar","Bibi"], note:"Zero range—Gale/Lou/Emz/Amber farm Supers and deny revive pushes."},
   {n:"Jacky", r:"tank", weakTo:["Colette","Gale","Lou","Chester","Emz","Otis","Griff","Amber","Meeple","Surge"], punishes:["Mortis","Edgar","Sprout","Tick"], note:"Walk-up tank shut down by Gale/Emz/Colette/Otis; Meeple shoots through her walls."},
   {n:"El Primo", r:"tank", weakTo:["Colette","Gale","Lou","Chester","Emz","Otis","Griff","Surge","Amber"], punishes:["Frank","Bibi","Tick","Sprout"], note:"Free Super battery for Colette/Otis/Lou; Gale Twister & Otis silence cancel his jump."},
   {n:"Bibi", r:"tank", weakTo:["Gale","Lou","Chester","Emz","Otis","Colette","Griff","Surge","Amber"], punishes:["Tick","Sprout","Barley"], note:"Interrupt her swing and slow her approach with Gale/Lou/Emz/Otis."},
-  {n:"Hank", r:"tank", weakTo:["Colette","Gale","Lou","Griff","Brock","Otis","Chester","Emz","Amber"], punishes:["Mr. P","Tick","Sprout","Penny"], note:"Break his walls with Griff/Brock, or cancel his bubble charge with Lou/Gale/Otis."},
+  {n:"Hank", r:"tank", weakTo:["Colette","Gale","Lou","Griff","Colt","Brock","Otis","Chester","Emz","Amber"], punishes:["Mr. P","Tick","Sprout","Penny"], note:"Break his walls with Griff/Colt/Brock, or cancel his bubble charge with Lou/Gale/Otis."},
   {n:"Darryl", r:"tank", weakTo:["Gale","Otis","Chester","Colette","Lou","Emz","Griff","Surge"], punishes:["Tick","Sprout","Belle","Brock","8-Bit"], note:"Hold Otis silence or Gale Twister for his roll-in; Chester/Griff shred him point-blank."},
   {n:"Rosa", r:"tank", weakTo:["Amber","Emz","Gale","Lou","Colette","Chester","Griff","Otis"], punishes:["Mortis","Edgar","Nita"], note:"Amber burns her bushes permanently; Colette & Emz melt through her shield."},
   {n:"Bull", r:"tank", weakTo:["Colette","Gale","Chester","Griff","Lou","Otis","Emz","Surge"], punishes:["Mortis","Edgar","Tick"], note:"Otis silence & Gale slow stop his charge; Colette/Griff/Chester delete him up close."},
@@ -1260,13 +1262,13 @@ const ENEMIES = [
   {n:"Colt", r:"sniper", weakTo:["Angelo","Belle","Brock","Pearl","Vince","Spike","Squeak","Rico","Otis"], punishes:["Frank","Hank","8-Bit"], note:"Out-range him with Angelo/Belle/Brock or block bullets with Spike Life Plant."},
 
   // Throwers
-  {n:"Dynamike", r:"thrower", weakTo:["Brock","Griff","Mortis","Edgar","Angelo","Carl","Gigi","Thunder Frogs"], punishes:["8-Bit","Frank","Hank","Mr. P"], note:"Break his walls immediately with Brock (Rocket Fuel) or Griff (Piggy Bank), or dive with Mortis/Edgar."},
-  {n:"Juju", r:"thrower", weakTo:["Brock","Griff","Amber","Angelo","Otis","Emz","Mortis","Vince","Thunder Frogs"], punishes:["Tick","Sprout","8-Bit","Frank"], note:"Open her walls/bushes with Brock/Griff/Amber; Otis & Emz handle Gris-Gris."},
-  {n:"Berry", r:"thrower", weakTo:["Brock","Griff","Amber","Lou","Emz","Otis","Vince","Angelo","Mortis"], punishes:["Frank","Bibi","Sandy"], note:"Break walls with Brock/Griff and out-DPS his healing puddles with Amber/Emz/Lou."},
-  {n:"Tick", r:"thrower", weakTo:["Mortis","Edgar","Brock","Griff","Angelo","Carl","Gigi","Pearl","Vince"], punishes:["8-Bit","Belle","Spike","Sprout"], note:"Free meal for Mortis/Edgar; Brock & Griff blow up his cover in 10 seconds."},
-  {n:"Sprout", r:"thrower", weakTo:["Mortis","Edgar","Brock","Griff","Carl","Angelo","Gigi","Mico"], punishes:["Belle","8-Bit","Spike","Mr. P"], note:"Wall-breakers (Brock/Griff) and divers (Mortis/Edgar/Carl) completely erase Sprout."},
-  {n:"Barley", r:"thrower", weakTo:["Brock","Griff","Mortis","Edgar","Carl","Angelo","Gigi","Thunder Frogs"], punishes:["8-Bit","Jessie","Penny","Frank"], note:"Open his cover with Brock/Griff or jump him with Mortis/Edgar/Carl."},
-  {n:"Willow", r:"thrower", weakTo:["Brock","Griff","Mortis","Edgar","Angelo","Belle","Pearl","Vince"], punishes:["Frank","Bibi","Hank"], note:"Destroy her walls with Brock/Griff and out-range her with snipers."},
+  {n:"Dynamike", r:"thrower", weakTo:["Brock","Colt","Griff","Mortis","Edgar","Angelo","Carl","Gigi","Thunder Frogs"], punishes:["8-Bit","Frank","Hank","Mr. P"], note:"Break his walls immediately with Brock (Rocket Fuel), Colt (Silver Bullet), or Griff (Piggy Bank), or dive with Mortis/Edgar."},
+  {n:"Juju", r:"thrower", weakTo:["Brock","Colt","Griff","Amber","Angelo","Otis","Emz","Mortis","Vince","Thunder Frogs"], punishes:["Tick","Sprout","8-Bit","Frank"], note:"Open her walls/bushes with Brock/Colt/Griff/Amber; Otis & Emz handle Gris-Gris."},
+  {n:"Berry", r:"thrower", weakTo:["Brock","Colt","Griff","Amber","Lou","Emz","Otis","Vince","Angelo","Mortis"], punishes:["Frank","Bibi","Sandy"], note:"Break walls with Brock/Colt/Griff and out-DPS his healing puddles with Amber/Emz/Lou."},
+  {n:"Tick", r:"thrower", weakTo:["Mortis","Edgar","Brock","Colt","Griff","Angelo","Carl","Gigi","Pearl","Vince"], punishes:["8-Bit","Belle","Spike","Sprout"], note:"Free meal for Mortis/Edgar; Brock, Colt, & Griff blow up his cover in 10 seconds."},
+  {n:"Sprout", r:"thrower", weakTo:["Mortis","Edgar","Brock","Colt","Griff","Carl","Angelo","Gigi","Mico"], punishes:["Belle","8-Bit","Spike","Mr. P"], note:"Wall-breakers (Brock/Colt/Griff) and divers (Mortis/Edgar/Carl) completely erase Sprout."},
+  {n:"Barley", r:"thrower", weakTo:["Brock","Colt","Griff","Mortis","Edgar","Carl","Angelo","Gigi","Thunder Frogs"], punishes:["8-Bit","Jessie","Penny","Frank"], note:"Open his cover with Brock/Colt/Griff or jump him with Mortis/Edgar/Carl."},
+  {n:"Willow", r:"thrower", weakTo:["Brock","Colt","Griff","Mortis","Edgar","Angelo","Belle","Pearl","Vince"], punishes:["Frank","Bibi","Hank"], note:"Destroy her walls with Brock/Colt/Griff and out-range her with snipers."},
 
   // Spawners & Summoners
   {n:"Mr. P", r:"spawner", weakTo:["Penny","Hank","Amber","Emz","Nita","Meeple","Carl","Edgar","Mortis","Otis"], punishes:["Piper","Angelo","Belle","Brock","Pearl","Tick"], note:"Penny splashes his porters, Hank bubbles hit his base through walls, and Amber/Emz/Nita/Meeple shred porters."},
@@ -1302,7 +1304,7 @@ for (const e of ENEMIES) ENEMY_MAP[norm(e.n)] = e;
 
 // All playable brawlers in You + Duo combined pool
 const ALL_ROSTER_NAMES = [
-  "Amber","Angelo","Brock","8-Bit","Pearl","Rico","Colette","Emz","Jessie","Nita",
+  "Amber","Angelo","Brock","Colt","8-Bit","Pearl","Rico","Colette","Emz","Jessie","Nita",
   "Otis","Meeple","Thunder Frogs","Tick","Bibi","Frank","Glowy","Wendy","Edgar","Mortis","Gigi",
   "Belle","Spike","Surge","Griff","Barley","Gale","Chester","Squeak","Hank","Penny",
   "Janet","Willow","Eve","Sandy","Carl","Vince","Sprout","Mr. P","Lou"
@@ -1310,10 +1312,10 @@ const ALL_ROSTER_NAMES = [
 
 // Archetype fallback strengths for broad coverage
 const ROLE_COUNTERS = {
-  tank: ["Colette","Gale","Lou","Chester","Emz","Otis","Griff","Amber","Surge"],
+  tank: ["Colette","Gale","Lou","Chester","Emz","Otis","Griff","Colt","Amber","Surge"],
   assassin: ["Otis","Gale","Chester","Surge","Griff","Emz","Pearl","Rico","Colette"],
   sniper: ["Mr. P","Angelo","Belle","Brock","Pearl","Vince","Eve","Sprout","Meeple"],
-  thrower: ["Brock","Griff","Mortis","Edgar","Angelo","Carl","Gigi","Thunder Frogs"],
+  thrower: ["Brock","Colt","Griff","Mortis","Edgar","Angelo","Carl","Gigi","Thunder Frogs"],
   spawner: ["Penny","Amber","Emz","Nita","Hank","Squeak","Janet"],
   controller: ["Angelo","Belle","Brock","Vince","Otis","Amber","Pearl"]
 };
@@ -1330,17 +1332,17 @@ let enemyQuery = "";
 
 function getIcon(n) {
   const k = norm(n);
-  return dynIcons[k] || (IDS[k] ? `https://cdn.brawlify.com/brawlers/borderless/${IDS[k]}.png` : "");
+  return dynIcons[k] || (IDS[k] ? `about:invalid#zPythonSafez` : "");
 }
 
 function getMapImg(m) {
   const k = norm(m.n);
-  return dynMaps[k] || `https://cdn.brawlify.com/maps/regular/${m.id}.png`;
+  return dynMaps[k] || `about:invalid#zPythonSafez`;
 }
 
 function getGearUrl(g) {
   const id = GEAR_IDS[norm(g)];
-  return id ? `https://cdn.brawlify.com/gears/regular/${id}.png` : "";
+  return id ? `about:invalid#zPythonSafez` : "";
 }
 
 function getModeObj(id) {
@@ -1415,6 +1417,10 @@ function computeBuild(bName, mapObj, enemies = []) {
         gdN = "(Matchup swap: jump escape vs assassins!)";
         swapReason = "Swapped to Rocket Laces to escape diving assassins";
       }
+    } else if (k === "colt" && hasWallAbuser) {
+      gd = "Silver Bullet";
+      gdN = "(Matchup swap: blow up enemy cover!)";
+      swapReason = "Swapped to Silver Bullet to break cover vs throwers/wall-abusers";
     } else if (k === "amber" && hasAssassin) {
       gd = "Dancing Flames";
       gdN = "(Matchup swap: anti-assassin burst!)";
@@ -1932,7 +1938,7 @@ renderAll();
 // Optional background hydration for official Star Power & Gadget icons
 (async () => {
   async function fj(p) {
-    for (const b of ["https://api.brawlapi.com", "about:invalid#zPythonSafez"]) {
+    for (const b of ["about:invalid#zPythonSafez", "about:invalid#zPythonSafez"]) {
       try {
         const r = await fetch(b + p);
         if (r.ok) return await r.json();
