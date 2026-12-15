@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brawl Stars Ranked — Duo Draft & Live Counter Picker</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a3958;
+      --border-strong: #3b4f78;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --subtle: #64748b;
+
+      --me: #22c55e;
+      --me-bg: rgba(34, 197, 94, 0.14);
+      --me-ink: #86efac;
+
+      --duo: #38bdf8;
+      --duo-bg: rgba(56, 189, 248, 0.14);
+      --duo-ink: #7dd3fc;
+
+      --both: #eab308;
+      --both-bg: rgba(234, 179, 8, 0.16);
+      --both-ink: #fde047;
+
+      --bf: #c084fc;
+      --bf-bg: rgba(192, 132, 252, 0.2);
+      --bf-ink: #e9d5ff;
+
+      --hc: #a855f7;
+      --hc-bg: rgba(168, 85, 247, 0.22);
+      --hc-ink: #f3e8ff;
+
+      --free: #fb923c;
+      --free-bg: rgba(251, 146, 60, 0.2);
+      --free-ink: #fdba74;
+
+      --ban: #ef4444;
+      --ban-bg: rgba(239, 68, 68, 0.1);
+      --ban-ink: #fca5a5;
+
+      --gem: #9333ea;
+      --ball: #2563eb;
+      --heist: #d97706;
+      --bounty: #0d9488;
+      --hotzone: #dc2626;
+      --knockout: #475569;
+
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 10px 28px rgba(2, 6, 23, 0.35);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding: 16px 12px 56px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--duo);
+      outline-offset: 2px;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(145deg, #16223b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .title-group h1 {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    .title-group p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .view-switch {
+      display: inline-flex;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .vtab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .vtab:hover { color: #fff; }
+    .vtab.active {
+      background: var(--duo);
+      color: #0b1120;
+    }
+
+    .header-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .lg {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid;
+      white-space: nowrap;
+    }
+    .lg-me { background: var(--me-bg); border-color: var(--me); color: var(--me-ink); }
+    .lg-duo { background: var(--duo-bg); border-color: var(--duo); color: var(--duo-ink); }
+    .lg-both { background: var(--both-bg); border-color: var(--both); color: var(--both-ink); }
+    .lg-bf { background: var(--bf-bg); border-color: var(--bf); color: var(--bf-ink); }
+
+    .otogs {
+      display: inline-flex;
+      gap: 4px;
+      background: #0b1120;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .otog {
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .otog:hover { color: #fff; }
+    .otog.active {
+      background: #f8fafc;
+      color: #0b1120;
+    }
+
+    /* Shared chips */
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0b1120;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 9px 4px 4px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s, background 0.12s;
+    }
+
+    .chip:hover { transform: translateY(-1px); background: #16223b; }
+    .chip:active { transform: scale(0.98); }
+
+    .chip.o-me { border-color: rgba(34, 197, 94, 0.72); }
+    .chip.o-duo { border-color: rgba(56, 189, 248, 0.72); }
+    .chip.o-both { border-color: rgba(234, 179, 8, 0.85); }
+    .chip.o-ban { border-color: rgba(239, 68, 68, 0.52); }
+
+    .chip.selected-enemy {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: #f87171;
+      color: #fff;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
+    }
+
+    .chip img {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #1e293b;
+      flex-shrink: 0;
+    }
+
+    .ini {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #334155;
+      color: #f8fafc;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .otag {
+      font-size: 0.6rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .t-me { background: rgba(34, 197, 94, 0.22); color: var(--me-ink); }
+    .t-duo { background: rgba(56, 189, 248, 0.22); color: var(--duo-ink); }
+    .t-both { background: rgba(234, 179, 8, 0.26); color: var(--both-ink); }
+
+    .bftag {
+      font-size: 0.6rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: var(--bf-bg);
+      color: var(--bf-ink);
+    }
+    .hctag {
+      font-size: 0.6rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: var(--hc-bg);
+      color: var(--hc-ink);
+    }
+    .lvtag {
+      font-size: 0.6rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: var(--free-bg);
+      color: var(--free-ink);
+    }
+
+    /* ================= LIVE COUNTER PICKER VIEW ================= */
+    .counter-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 920px) {
+      .counter-layout {
+        grid-template-columns: 390px 1fr;
+        align-items: start;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .step-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--duo);
+      color: #0b1120;
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #0b1120;
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .map-preview-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 10px;
+    }
+
+    .map-preview-strip .thumb {
+      width: 58px;
+      height: 78px;
+    }
+
+    .mode-pill {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .mini-box {
+      margin-top: 12px;
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      border-radius: 11px;
+      padding: 10px;
+    }
+
+    .lbl {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+    .l-ban { color: #f87171; }
+    .l-early { color: #4ade80; }
+    .l-late { color: #fbbf24; }
+    .l-info { color: var(--duo); }
+
+    /* Enemy slots */
+    .enemy-slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .eslot {
+      background: #0b1120;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 11px;
+      padding: 8px 6px;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: var(--subtle);
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      position: relative;
+    }
+
+    .eslot.filled {
+      border-style: solid;
+      border-color: #f87171;
+      background: rgba(239, 68, 68, 0.14);
+      color: #fff;
+      justify-content: flex-start;
+      padding: 6px 8px;
+    }
+
+    .eslot.filled:hover {
+      background: rgba(239, 68, 68, 0.22);
+    }
+
+    .eslot img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .eslot-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.78rem;
+    }
+
+    .eslot-x {
+      margin-left: auto;
+      color: #fca5a5;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { color: #fff; border-color: var(--muted); }
+
+    .role-pills {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding: 8px 0 6px;
+      scrollbar-width: none;
+    }
+    .role-pills::-webkit-scrollbar { display: none; }
+
+    .rpill {
+      flex: 0 0 auto;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #0b1120;
+      color: var(--muted);
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rpill.active {
+      background: #ef4444;
+      border-color: #ef4444;
+      color: #fff;
+    }
+
+    .enemy-pool {
+      max-height: 250px;
+      overflow-y: auto;
+      padding: 4px 2px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-content: flex-start;
+    }
+
+    /* Results column */
+    .results-hdr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .results-hdr h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .results-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .counter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ccard {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+
+    .ccard:hover {
+      transform: translateY(-1px);
+      border-color: var(--duo);
+    }
+
+    .ccard.rank-1 {
+      border-color: rgba(74, 222, 128, 0.75);
+      background: linear-gradient(145deg, rgba(34, 197, 94, 0.11), var(--surface-2));
+    }
+
+    .ccard-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .ccard-av {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #0b1120;
+      border: 1.5px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .ccard-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ccard-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .tier-badge {
+      margin-left: auto;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tier-s { background: rgba(34, 197, 94, 0.22); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.55); }
+    .tier-a { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.5); }
+    .tier-b { background: rgba(250, 204, 21, 0.18); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.45); }
+
+    .ccard-why {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-bottom: 9px;
+      line-height: 1.45;
+    }
+
+    .ccard-warn {
+      font-size: 0.76rem;
+      color: #fdba74;
+      background: rgba(251, 146, 60, 0.12);
+      border: 1px solid rgba(251, 146, 60, 0.3);
+      border-radius: 8px;
+      padding: 5px 8px;
+      margin-bottom: 9px;
+    }
+
+    .build-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .bpill {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      color: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .bpill.swap-highlight {
+      border-color: rgba(250, 204, 21, 0.65);
+      background: rgba(250, 204, 21, 0.1);
+      color: #fef08a;
+    }
+
+    .empty-counter {
+      background: #0b1120;
+      border: 1px dashed var(--border-strong);
+      border-radius: 13px;
+      padding: 22px 18px;
+      text-align: center;
+    }
+
+    .empty-counter h3 {
+      font-size: 0.96rem;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .empty-counter p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    /* ================= 24-MAP GUIDE VIEW ================= */
+    .ctrl {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(8px);
+      padding: 8px 0 10px;
+      margin-bottom: 12px;
+    }
+
+    .srch {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 3px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      flex: 0 0 auto;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--duo);
+      color: #0b1120;
+      border-color: var(--duo);
+    }
+
+    .msec { margin-bottom: 22px; }
+
+    .mhdr {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 14px;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 0.96rem;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+
+    .m-gem { background: var(--gem); }
+    .m-ball { background: var(--ball); }
+    .m-heist { background: var(--heist); }
+    .m-bounty { background: var(--bounty); }
+    .m-hotzone { background: var(--hotzone); }
+    .m-knockout { background: var(--knockout); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top {
+      display: flex;
+      gap: 11px;
+      padding: 12px;
+      align-items: center;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .thumb {
+      width: 72px;
+      height: 96px;
+      flex-shrink: 0;
+      border-radius: 9px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .info { flex: 1; min-width: 0; }
+    .mname-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .mname { font-size: 1rem; font-weight: 800; color: #fff; }
+    .mplan { font-size: 0.79rem; color: #cbd5e1; line-height: 1.4; }
+
+    .btn-counter-sm {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: var(--duo-ink);
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .btn-counter-sm:hover {
+      background: var(--duo);
+      color: #0b1120;
+    }
+
+    .body {
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .box-ban {
+      background: var(--ban-bg);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 10px;
+      padding: 8px 9px;
+    }
+
+    /* Modals */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.86);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal.open { display: flex; }
+
+    .mbox {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      max-width: 450px;
+      width: 100%;
+      padding: 18px;
+      position: relative;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .mclose {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .mclose:hover { color: #fff; }
+
+    .bhdr {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-right: 26px;
+    }
+
+    .bhdr img {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      border: 2px solid var(--duo);
+      background: #0b1120;
+      object-fit: cover;
+    }
+
+    .bname { font-size: 1.12rem; font-weight: 800; color: #fff; }
+    .bsub { font-size: 0.8rem; color: var(--duo); font-weight: 600; }
+
+    .brow {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+    }
+
+    .btit {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 7px;
+      letter-spacing: 0.04em;
+    }
+
+    .item-row { display: flex; align-items: center; gap: 10px; }
+
+    .item-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      object-fit: contain;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+
+    .item-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+    .badge-sp { background: rgba(250, 204, 21, 0.15); border: 1px solid rgba(250, 204, 21, 0.45); }
+    .badge-gd { background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.45); }
+
+    .item-txt { font-size: 0.88rem; font-weight: 700; color: #f8fafc; line-height: 1.3; }
+    .gear-list { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .gear-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 6px 11px 6px 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .gear-pill img { width: 28px; height: 28px; object-fit: contain; }
+
+    .btip {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-top: 8px;
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .imgbox { max-width: 92vw; max-height: 90vh; text-align: center; }
+    .imgbox img { max-width: 100%; max-height: 80vh; border-radius: 12px; border: 2px solid #475569; }
+
+    .hidden { display: none !important; }
+  </style>
+<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+<body>
+<div class="wrap">
+  <header class="app-header">
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Brawl Stars Ranked — Duo Draft & Live Counter</h1>
+        <p>AshBS 2026 Meta • Colt Removed • Otis Max Lv11 • Buffie & Meeple HC Priority</p>
+      </div>
+      <div class="view-switch" id="viewSwitch" role="tablist">
+        <button class="vtab active" data-view="counter" role="tab" aria-selected="true">⚡ Live Counter Picker</button>
+        <button class="vtab" data-view="guide" role="tab" aria-selected="false">🗺️ 24-Map Draft Guide</button>
+      </div>
+    </div>
+    <div class="header-bottom">
+      <div class="legend">
+        <span class="lg lg-me">● You (Lv11)</span>
+        <span class="lg lg-duo">● Duo</span>
+        <span class="lg lg-both">● Both (Swap OK)</span>
+        <span class="lg lg-bf">⚡BF / HC = Boosted</span>
+      </div>
+      <div class="otogs" id="otogs" aria-label="Roster ownership filter">
+        <button class="otog active" data-o="all">All</button>
+        <button class="otog" data-o="me">Only Me</button>
+        <button class="otog" data-o="duo">Only Duo</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: LIVE COUNTER PICKER -->
+  <section id="viewCounter" class="counter-layout">
+    <div class="panel">
+      <div class="step-hdr">
+        <div class="step-title"><span class="step-num">1</span> Select Ranked Map</div>
+      </div>
+      <select id="mapSelect" class="field-input" aria-label="Select Ranked Map"></select>
+
+      <div id="mapPreview" class="map-preview-strip"></div>
+
+      <div id="mapBansBox" class="mini-box"></div>
+
+      <div style="margin-top: 16px;">
+        <div class="step-hdr">
+          <div class="step-title"><span class="step-num">2</span> Tap Enemy Picks (Up to 3)</div>
+          <button id="clearEnemies" class="btn-ghost" type="button">Clear</button>
+        </div>
+
+        <div id="enemySlots" class="enemy-slots"></div>
+
+        <input id="enemySearch" class="field-input" type="text" placeholder="Filter enemy brawler (e.g., Frank, Kit, Piper, Nori)..." />
+
+        <div id="rolePills" class="role-pills">
+          <button class="rpill active" data-role="all">All</button>
+          <button class="rpill" data-role="tank">🛡️ Tanks</button>
+          <button class="rpill" data-role="assassin">🗡️ Assassins</button>
+          <button class="rpill" data-role="sniper">🎯 Snipers</button>
+          <button class="rpill" data-role="thrower">💣 Throwers</button>
+          <button class="rpill" data-role="spawner">🤖 Spawners</button>
+          <button class="rpill" data-role="controller">🌀 Control</button>
+        </div>
+
+        <div id="enemyPool" class="enemy-pool"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="results-hdr">
+        <div>
+          <h2 id="resTitle">Instant Counter Recommendations</h2>
+          <div id="resSub" class="results-sub">Select enemy brawlers on the left to rank your best counters & matchup builds.</div>
+        </div>
+      </div>
+      <div id="counterResults"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: 24-MAP GUIDE -->
+  <section id="viewGuide" class="hidden">
+    <div class="ctrl">
+      <input id="srch" class="srch" placeholder="Search map, brawler, or ban (e.g., Otis, Nita, Emz, Colette, Hideout)..." />
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-m="all">All (24)</button>
+        <button class="tab" data-m="gem">💎 Gem Grab</button>
+        <button class="tab" data-m="ball">⚽ Brawl Ball</button>
+        <button class="tab" data-m="heist">💰 Heist</button>
+        <button class="tab" data-m="bounty">⭐ Bounty</button>
+        <button class="tab" data-m="hotzone">🔥 Hot Zone</button>
+        <button class="tab" data-m="knockout">💀 Knockout</button>
+      </div>
+    </div>
+    <div id="guideApp"></div>
+  </section>
+</div>
+
+<!-- BUILD MODAL -->
+<div class="modal" id="buildModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="mbox">
+    <button class="mclose" onclick="document.getElementById('buildModal').classList.remove('open')" aria-label="Close">&times;</button>
+    <div class="bhdr">
+      <img id="bImg" src="" referrerpolicy="no-referrer" onerror="this.style.display='none'" alt="" />
+      <div>
+        <div class="bname" id="bName"></div>
+        <div class="bsub" id="bMap"></div>
+      </div>
+    </div>
+    <div class="brow"><div class="btit">⭐ Star Power</div><div id="bSp"></div></div>
+    <div class="brow"><div class="btit">🔧 Gadget</div><div id="bGd"></div></div>
+    <div class="brow"><div class="btit">⚙️ Gears (2 Slots)</div><div id="bGr" class="gear-list"></div></div>
+    <div class="btip" id="bTip"></div>
+  </div>
+</div>
+
+<!-- MAP ZOOM MODAL -->
+<div class="modal" id="imgModal" onclick="this.classList.remove('open')">
+  <div class="imgbox">
+    <img id="mImg" src="" referrerpolicy="no-referrer" alt="" />
+    <div id="mTit" style="margin-top:8px;font-weight:700;color:#fff"></div>
+  </div>
+</div>
+
+<script>
+const norm = s => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+// User's Max Lv11 Pool (Colt removed, Otis Max Lv11)
+const MY_SET = new Set([
+  "otis","amber","angelo","brock","8bit","pearl","rico","colette","emz",
+  "jessie","nita","meeple","thunderfrogs","tick","bibi","frank","glowy",
+  "wendy","edgar","mortis","gigi"
+]);
+
+// Duo Partner's Pool
+const DUO_SET = new Set([
+  "belle","emz","spike","surge","griff","barley","gale","chester","squeak",
+  "hank","jessie","penny","janet","nita","willow","eve","sandy","carl",
+  "vince","sprout","mrp","lou"
+]);
+
+// Personal account boosts
+const MY_BADGE = {
+  emz: "⚡2BF",
+  nita: "⚡2BF",
+  rico: "⚡BF",
+  brock: "⚡BF",
+  "8bit": "⚡BF",
+  colette: "⚡2BF",
+  amber: "Free",
+  meeple: "HC"
+};
+
+function getOwner(name) {
+  const k = norm(name), a = MY_SET.has(k), b = DUO_SET.has(k);
+  return a && b ? "both" : a ? "me" : b ? "duo" : "none";
+}
+
+const IDS = {
+  shelly:16000000,colt:16000001,bull:16000002,brock:16000003,rico:16000004,
+  spike:16000005,barley:16000006,jessie:16000007,nita:16000008,dynamike:16000009,
+  elprimo:16000010,mortis:16000011,crow:16000012,poco:16000013,bo:16000014,
+  piper:16000015,pam:16000016,tara:16000017,darryl:16000018,penny:16000019,
+  frank:16000020,gene:16000021,tick:16000022,leon:16000023,rosa:16000024,
+  carl:16000025,bibi:16000026,"8bit":16000027,sandy:16000028,bea:16000029,
+  emz:16000030,mrp:16000031,max:16000032,jacky:16000034,gale:16000035,
+  nani:16000036,sprout:16000037,surge:16000038,colette:16000039,amber:16000040,
+  lou:16000041,byron:16000042,edgar:16000043,ruffs:16000044,stu:16000045,
+  belle:16000046,squeak:16000047,grom:16000048,buzz:16000049,griff:16000050,
+  ash:16000051,meg:16000052,lola:16000053,fang:16000054,eve:16000056,
+  janet:16000057,bonnie:16000058,otis:16000059,sam:16000060,gus:16000061,
+  buster:16000062,chester:16000063,gray:16000064,mandy:16000065,rt:16000066,
+  willow:16000067,maisie:16000068,hank:16000069,cordelius:16000070,doug:16000071,
+  pearl:16000072,chuck:16000073,charlie:16000074,mico:16000075,kit:16000076,
+  larrylawrie:16000077,melodie:16000078,angelo:16000079,draco:16000080,lily:16000081,
+  berry:16000082,clancy:16000083,moe:16000084,kenji:16000085,shade:16000086,
+  juju:16000087,meeple:16000089,gigi:16000100,glowy:16000101,nori:16000107,
+  wendy:16000108,vince:16000110
+};
+
+const GEAR_IDS = {
+  speed:62000000,health:62000001,damage:62000002,vision:62000003,
+  shield:62000004,reload:62000005,supercharge:62000006,petpower:62000007,
+  gadgetcooldown:62000017
+};
+
+let dynIcons = {}, dynMaps = {}, spIcons = {}, gdIcons = {}, brawlerMeta = {};
+
+// Personalized Builds synced with AshBS 2026 + Your Buffies
+const BUILDS = {
+  nita:{sp:"Bear With Me",spN:"(⚡SP BF: overheals up to +2,000 bonus HP)",gd:"Faux Fur",gdN:"(⚡Gadget BF: 0.5s invincibility for Nita & Bear)",gr:["Speed","Damage"],tip:"You have both free Buffies! Run Bear With Me + Faux Fur for insane sustain in Gem/Ball/Hot Zone, or Bear Paws (+50% bear strike after stun) for burst.",heist:{sp:"Hyper Bear",spN:"(⚡SP BF: +25% Nita reload for 3s on bear drop)",gd:"Bear Paws",gdN:"(⚡Gadget BF: +50% burst / or Faux Fur for safe)",gr:["Speed","Damage"],tip:"Best Heist build: Hyper Bear + Speed/Damage shreds the safe and replaces Colt cleanly."}},
+  emz:{sp:"Bad Karma",spN:"(⚡SP BF: 6★ S-Tier anti-tank melt)",gd:"Friendzoner",gdN:"(⚡Gadget BF: strong anti-dive peel)",gr:["Damage","Shield"],tip:"You own both Gadget & Star Power Buffies (and swap-friendly with Duo)! Save Friendzoner for diving assassins.",bush:{gr:["Speed","Vision"],tip:"Switch gears to Speed + Vision on bushy maps to reveal lanes effortlessly."}},
+  colette:{sp:"Mass Tax",spN:"(⚡SP BF: 30% Super shield + steals 33% ammo / Push It for faster dash)",gd:"Gotcha!",gdN:"(⚡Gadget BF: overheal sustain / Na-ah! pierces walls vs squishies)",gr:["Damage","Shield"],tip:"You own both Gadget & Star Power Buffies! Mass Tax + Gotcha! steals 33% ammo & overheals to dominate tanks; swap to Push It + Na-ah! on walled/squishy maps.",heist:{sp:"Mass Tax",spN:"(⚡SP BF: Super shield + steals 33% ammo)",gd:"Gotcha!",gdN:"(⚡Gadget BF: overheal sustain)",gr:["Damage","Shield"],tip:"Always Mass Tax + Gotcha! in Heist—combine with Hypercharge Super to melt the safe."}},
+  rico:{sp:"Robo Retreat",spN:"(⚡BF speed makes him uncatchable)",gd:"Multiball Launcher",gdN:"(⚡BF wall-bounce slow guarantees kills)",gr:["Damage","Shield"],tip:"Your Buffied Rico is a top 1st–3rd pick on walled maps (Pinball Dreams, Triple Dribble, Parallel Plays)."},
+  brock:{sp:"Rocket No. Four",spN:"(⚡BF 4th rocket wins sniper duels)",gd:"Rocket Laces",gdN:"(jump escape vs assassins)",gr:["Damage","Shield"],tip:"Your Buffied Brock runs Rocket Laces on open maps and swaps to Rocket Fuel whenever wall-break is needed.",wall:{gd:"Rocket Fuel",gdN:"(⚡wall-break — covers Colt's role)",tip:"Use Rocket Fuel early to blast open enemy cover for your team."}},
+  "8bit":{sp:"Boosted Booster",spN:"(⚡BF must-pick: team DPS + radius)",gd:"Cheat Cartridge",gdN:"(safe teleport escape)",gr:["Health","Damage"],tip:"Your Buffied 8-Bit anchors mid; Health gear regens his massive HP pool fast.",bush:{gr:["Health","Vision"],tip:"AshBS bush tip: run Health + Vision on Kaboom Canyon and Hard Rock Mine."}},
+  otis:{sp:"Ink Refills",spN:"(Max Lv11 — 4 ink drops, essential DPS & Super charge)",gd:"Phat Splatter",gdN:"(wide area-denial puddle)",gr:["Super Charge","Damage"],tip:"Max Lv11 anti-dive & anti-tank anchor! Hold Super to shut down diving assassins & tanks (Nori, Kit, Chuck, Edgar). Don't waste silence on low-value poke.",bush:{gr:["Vision","Damage"],tip:"Use Vision + Damage on bush maps to catch melee flanks early."},open:{gr:["Shield","Damage"],tip:"Use Shield + Damage on open maps to survive sniper poke."}},
+  amber:{sp:"Wild Flames",spN:"(🆓 Ranked Free — 6★ S-Tier control)",gd:"Fire Starters",gdN:"(Dancing Flames vs assassins)",gr:["Damage","Shield"],tip:"Free in Ranked right now! Keep half ammo vs divers; swap to Dancing Flames against melee assassins.",bush:{gr:["Vision","Damage"],tip:"Run Vision + Damage and burn enemy cover bushes permanently with Super."}},
+  angelo:{sp:"Empower",spN:"(Max Lv11 — heal inside Super)",gd:"Stinging Flight",gdN:"(jump escape)",gr:["Damage","Shield"],tip:"AshBS 5★ A-Tier. Dominate water and open lanes; hold charged arrows to zone enemies."},
+  pearl:{sp:"Heat Shield",spN:"(20% dmg reduction)",gd:"Overcooked",gdN:"(burn burst)",gr:["Damage","Shield"],tip:"AshBS 5★ A-Tier. Build full heat before peeking; Overcooked deletes squishies."},
+  jessie:{sp:"Energize",spN:"(heal turret)",gd:"Spark Plug",gdN:"(slow)",gr:["Damage","Pet Power"],tip:"AshBS 2★ situational pick—only draft late when enemies lack wall-break.",heist:{sp:"Energize",spN:"(heal turret)",gd:"Recoil Spring",gdN:"(2x turret speed)",gr:["Damage","Pet Power"],tip:"Drop Hypercharge turret on the safe + Recoil Spring to shred it."}},
+  tick:{sp:"Well Oiled",spN:"(fast regen)",gd:"Last Hurrah",gdN:"(anti-aggro shield)",gr:["Shield","Damage"],tip:"AshBS 1★: NEVER 1st–3rd pick! Only 5th–6th vs no assassins/wall-break. Use Shield + Mythic (Thicc Head)."},
+  bibi:{sp:"Batting Stance",spN:"(shield)",gd:"Vitamin Booster",gdN:"(heal)",gr:["Speed","Damage"],tip:"AshBS 3★: Only 5th–6th pick; struggles into Gale/Lou/Chester/Emz."},
+  frank:{sp:"Sponge",spN:"(extra HP)",gd:"Irresistible Attraction",gdN:"(pull / Noise Canceling vs CC)",gr:["Health","Damage"],tip:"AshBS 2★: Heavy nerfs—only draft 5th–6th if enemies have no anti-tanks."},
+  edgar:{sp:"Fisticuffs",spN:"(lifesteal)",gd:"Let's Fly",gdN:"(fast Super)",gr:["Damage","Shield"],tip:"Strictly 5th–6th pick vs low-CC squishy comps.",heist:{sp:"Fisticuffs",spN:"(sustain)",gd:"Hardcore",gdN:"(shield)",gr:["Damage","Shield"],tip:"Jump straight onto the safe once enemies push up."}},
+  mortis:{sp:"Coiled Snake",spN:"(fast long dash)",gd:"Survival Shovel",gdN:"(fast reload)",gr:["Damage","Shield"],tip:"Strictly 5th–6th pick vs squishy snipers and throwers."},
+  meeple:{sp:"Do Not Pass Go",spN:"(+600 wall-shot dmg — HC lets team walk through walls)",gd:"Mansions of Meeple",gdN:"(box trap / Ragequit vs assassins)",gr:["Damage","Shield"],tip:"Hypercharged 4th–6th specialist! Great vs Amber, Mr. P, Nita, Jacky. Skip vs Thunder Frogs, Vince, Shade, Lily, Mico."},
+  glowy:{sp:"Auto",spN:"(Healing Tether SP)",gd:"Auto",gdN:"(Super-charge Heal Gadget)",gr:["Damage","Shield"],tip:"Stay tethered to carries (Angelo/8-Bit/Pearl) to swing open-map trades."},
+  wendy:{sp:"Auto",spN:"(Support SP)",gd:"Auto",gdN:"(Utility Gadget)",gr:["Shield","Health"],tip:"High win-rate sustain support on Bounty maps like Hideout."},
+  thunderfrogs:{sp:"Auto",spN:"(Zone Control SP)",gd:"Auto",gdN:"(Mobility / Control Gadget)",gr:["Damage","Shield"],tip:"Top meta controller—lock tight choke points and Hot Zones."},
+  gigi:{sp:"Auto",spN:"(Burst / Mobility SP)",gd:"Auto",gdN:"(Teleport Gadget)",gr:["Damage","Shield"],tip:"Niche Heist backdoor or late sniper counterpick."},
+  belle:{sp:"Positive Feedback",spN:"(20% shield on hit)",gd:"Nest Egg",gdN:"(20s trap — Reverse Polarity on KO)",gr:["Damage","Shield"],tip:"Duo's 5★ safe early pick; swap to Reverse Polarity on Knockout.",knockout:{gd:"Reverse Polarity",gdN:"(bounce shot on KO)",tip:"Punish enemies hiding behind walls on Knockout."}},
+  mrp:{sp:"Handle With Care",spN:"(bounce range)",gd:"Service Bell",gdN:"(buff porter)",gr:["Damage","Shield"],tip:"Duo's #1 Ranked win-rate counterpick—drains single-shot snipers dry."},
+  sandy:{sp:"Rude Sands",spN:"(reveal + dmg)",gd:"Sweet Dreams",gdN:"(sleep stun)",gr:["Speed","Damage"],tip:"AshBS 2★: Low DPS—save as a situational late pick on heavy bush maps."},
+  gale:{sp:"Freezing Snow",spN:"(6★ S-Tier toxic slow)",gd:"Twister",gdN:"(anti-assassin block)",gr:["Speed","Damage"],tip:"Duo's 6★ S-Tier core! Freezing Snow + Twister shuts down all tanks/divers.",open:{gr:["Health","Damage"],tip:"Use Health + Damage on open maps to recover his 8,000 HP fast."}},
+  griff:{sp:"Business Resilience",spN:"(heal every 2s)",gd:"Piggy Bank",gdN:"(wall-break — replaces your Colt)",gr:["Damage","Shield"],tip:"Duo's 5★ wall-break anchor! Let Duo handle wall-break on Heist/Ball while you play Nita/Colette/Rico."},
+  lou:{sp:"Hypothermia",spN:"(6★ S-Tier freeze + dmg cut)",gd:"Cryo Syrup",gdN:"(instant freeze + Super charge)",gr:["Damage","Super Charge"],tip:"Duo's 6★ S-Tier Hot Zone & Brawl Ball king—drop Super right on the objective."},
+  hank:{sp:"It's Gonna Blow",spN:"(charge speed)",gd:"Barricade",gdN:"(40% shield)",gr:["Damage","Health"],tip:"4th–6th pick vs no-wall-break drafts & Mr. P (bubbles hit turret through walls)."},
+  surge:{sp:"Serve Ice Cold",spN:"(keep Stage 2)",gd:"Power Shield",gdN:"(2 ammo + shield)",gr:["Damage","Speed"],tip:"Duo's 4★ anti-aggro counterpick."},
+  spike:{sp:"Curveball",spN:"(easy poke)",gd:"Life Plant",gdN:"(block sniper shots)",gr:["Damage","Shield"],tip:"Use Life Plant as mobile cover against single-shot snipers."},
+  barley:{sp:"Medical Use",spN:"(sustain)",gd:"Herbal Tonic",gdN:"(team heal — Sticky Syrup vs aggro)",gr:["Gadget Cooldown","Shield"],tip:"AshBS build: Herbal Tonic + Gadget Cooldown + Shield (no Damage gear since you stay above 50% HP)."},
+  chester:{sp:"Single Bell 'O' Mania",spN:"(6★ S-Tier — You have SP BF; next Coin target)",gd:"Candy Beans",gdN:"(best random buffs)",gr:["Damage","Shield"],tip:"You own his Star Power Buffie! Let Duo pick their maxed Chester while you save Coins to upgrade yours next.",bush:{gr:["Speed","Damage"],tip:"Run Speed + Damage on Double Swoosh / Sneaky Fields to delete tanks."}},
+  squeak:{sp:"Chain Reaction",spN:"(+dmg per target)",gd:"Residue",gdN:"(10s slow + bush vision)",gr:["Damage","Shield"],tip:"Drop Residue on choke points and bushes to lock movement."},
+  penny:{sp:"Master Blaster",spN:"(knockback mortar)",gd:"Salty Barrel",gdN:"(burst + block)",gr:["Damage","Pet Power"],tip:"AshBS 5★: Strong counter to spawners (Mr. P / Jessie)."},
+  janet:{sp:"Vocal Warm Up",spN:"(fast focus)",gd:"Drop the Bass",gdN:"(bush reveal)",gr:["Damage","Vision"],tip:"Drop the Bass behind cover to deny healing and reveal bushes."},
+  willow:{sp:"Obsession",spN:"(speed on Super)",gd:"Dive",gdN:"(invulnerable escape)",gr:["Damage","Shield"],tip:"4th–6th pick on walled maps; save Dive for assassins."},
+  eve:{sp:"Happy Surprise",spN:"(hatchling poke)",gd:"Gotta Go!",gdN:"(jump escape)",gr:["Damage","Reload"],tip:"Niche water-map pick (Safe Zone, Bridge Too Far, New Horizons)."},
+  carl:{sp:"Protective Pirouette",spN:"(35% Super shield)",gd:"Flying Hook",gdN:"(mobility / Heat Ejector vs Gale/Lou)",gr:["Damage","Shield"],tip:"Strongest in Heist (Kaboom Canyon) and Gem Grab."},
+  sprout:{sp:"Overgrowth",spN:"(huge 5s splash)",gd:"Transplant",gdN:"(recycle Hedge Super)",gr:["Shield","Damage"],tip:"4th–6th pick on Belle's Rock—recycle Hedge Super nonstop with Transplant."},
+  vince:{sp:"Auto",spN:"(5★ A-Tier Meta SP)",gd:"Auto",gdN:"(Core Control Gadget)",gr:["Damage","Shield"],tip:"Duo's high-priority 1st pick with top Ranked win rate!"}
+};
+
+const MODES = [
+  {id:"gem",t:"💎 Gem Grab",c:"m-gem"},
+  {id:"ball",t:"⚽ Brawl Ball",c:"m-ball"},
+  {id:"heist",t:"💰 Heist",c:"m-heist"},
+  {id:"bounty",t:"⭐ Bounty",c:"m-bounty"},
+  {id:"hotzone",t:"🔥 Hot Zone",c:"m-hotzone"},
+  {id:"knockout",t:"💀 Knockout",c:"m-knockout"}
+];
+
+const MAPS = [
+  {m:"gem",id:15000115,n:"Double Swoosh",tags:["bush"],bans:["Bo","Tara","Mr. P","Cordelius","Edgar"],early:["Amber","Emz","Nita","Otis","Gale","Chester","Rico"],late:["Janet","Sandy","Colette","Surge","Bibi","Frank"],p:"Your 2BF Emz/Nita + Free Amber + Max Otis dominate bushes; Duo pairs with Gale or Chester."},
+  {m:"gem",id:15000010,n:"Gem Fort",tags:["open"],bans:["Mr. P","Bo","Cordelius","Mandy","Edgar"],early:["8-Bit","Otis","Pearl","Vince","Amber","Belle","Penny"],late:["Mr. P","Rico","Squeak","Carl","Sandy","Jessie","Mortis"],p:"Anchor mid with BF 8-Bit, Max Otis, or Pearl; Duo plays Vince/Belle or drops Mr. P late."},
+  {m:"gem",id:15000007,n:"Hard Rock Mine",tags:["bush"],bans:["Bo","Tara","Mr. P","Cordelius","Surge"],early:["Amber","8-Bit","Otis","Rico","Nita","Emz","Gale"],late:["Chester","Janet","Penny","Spike","Sandy","Thunder Frogs"],p:"Hold mid with BF 8-Bit (Health+Vision) or Max Otis, or crush bush lanes with 2BF Nita/Emz & BF Rico."},
+  {m:"gem",id:15000011,n:"Undermine",tags:["bush"],bans:["Bo","Tara","Mr. P","Leon","Cordelius"],early:["Amber","Emz","8-Bit","Otis","Gale","Chester","Pearl"],late:["Rico","Nita","Griff","Carl","Janet","Sandy"],p:"Free Amber burns flank bushes; 2BF Emz, Max Otis & BF 8-Bit control mid with Duo's Gale/Chester."},
+
+  {m:"ball",id:15000132,n:"Center Stage",tags:["bush","ball"],bans:["Melodie","Doug","Jacky","Dynamike","Edgar"],early:["Amber","Otis","Emz","Rico","Nita","Lou","Gale"],late:["Chester","Colette","Griff","Surge","Sandy","Bibi","Frank"],p:"Full anti-tank lineup: Max Otis + your Emz/Rico/Nita/Colette + Duo's Lou/Gale/Chester."},
+  {m:"ball",id:15000118,n:"Pinball Dreams",tags:["wall","ball"],bans:["Melodie","Dynamike","Jacky","Doug","Shade"],early:["Rico","Otis","Lou","Griff","Gale","Amber","Colette"],late:["Emz","Nita","Chester","Surge","Barley","Thunder Frogs"],p:"No Colt needed—Duo's Griff opens walls while your BF Rico locks chokes or Max Otis/Colette shreds tanks."},
+  {m:"ball",id:15000050,n:"Sneaky Fields",tags:["bush","ball"],bans:["Doug","Jacky","El Primo","Melodie","Cordelius"],early:["Amber","Emz","Nita","Otis","Gale","Chester","Griff"],late:["Lou","Colette","Rico","Surge","Sandy","Frank"],p:"2BF Emz + 2BF Nita + Max Otis + Free Amber make melee rushers completely unplayable here."},
+  {m:"ball",id:15000025,n:"Triple Dribble",tags:["wall","ball"],bans:["Dynamike","Melodie","Jacky","Shade","Doug"],early:["Rico","Otis","Lou","Griff","Gale","Thunder Frogs","Brock"],late:["Nita","Hank","Barley","Willow","Amber","Chester"],p:"Break goal cover with BF Brock (Rocket Fuel) or Duo's Griff, or lock all 3 lanes with BF Rico & Otis."},
+
+  {m:"heist",id:15000072,n:"Bridge Too Far",tags:["open","heist"],bans:["Chuck","Piper","Mandy","Nani","Crow"],early:["Angelo","8-Bit","Brock","Belle","Vince","Carl"],late:["Colette","Eve","Penny","Mr. P"],p:"Max Angelo + BF 8-Bit/Brock dominate long lanes and boost safe DPS—no Colt needed."},
+  {m:"heist",id:15000053,n:"Hot Potato",tags:["wall","heist"],bans:["Chuck","Melodie","Crow","Edgar","Dynamike"],early:["Colette","Nita","Griff","Amber","Lou","Carl"],late:["Otis","8-Bit","Barley","Jessie","Edgar","Thunder Frogs"],p:"Colette + 2BF Nita (Hyper Bear) melt the safe while Duo's Griff handles wall-break; Otis counters divers late."},
+  {m:"heist",id:15000018,n:"Kaboom Canyon",tags:["wall","heist"],bans:["Chuck","Melodie","Crow","Edgar","Piper"],early:["8-Bit","Brock","Angelo","Griff","Belle","Carl"],late:["Colette","Nita","Eve","Jessie","Amber","Barley"],p:"Duo's Griff or your BF Brock (Rocket Fuel) opens walls; BF 8-Bit (Vision) & Angelo hold lanes."},
+  {m:"heist",id:15000019,n:"Safe Zone",tags:["open","heist"],bans:["Chuck","Melodie","Crow","Edgar","Nani"],early:["Angelo","8-Bit","Colette","Belle","Griff","Brock"],late:["Eve","Carl","Jessie","Spike","Gigi","Barley"],p:"Angelo controls water while BF 8-Bit & Colette shred the safe alongside Duo's Griff/Belle."},
+
+  {m:"bounty",id:15000083,n:"Dry Season",tags:["open"],bans:["Piper","Mandy","Mr. P","Nani","Byron"],early:["Angelo","Brock","Pearl","Belle","Vince","Squeak"],late:["Mr. P","Meeple","Sprout","Tick","Eve"],p:"Open with Angelo, BF Brock, or Pearl + Duo's Vince/Belle; drop Mr. P late vs single-shot snipers."},
+  {m:"bounty",id:15000022,n:"Hideout",tags:["open"],bans:["Piper","Mandy","Byron","Gus","Nani"],early:["Brock","Pearl","Angelo","Vince","Belle","Wendy"],late:["Mr. P","Thunder Frogs","Meeple","Sprout","Tick","Mortis"],p:"Start with BF Brock/Pearl/Angelo + Duo's Vince/Belle; Mr. P is the #1 win-rate late pick here."},
+  {m:"bounty",id:15000022,n:"Layer Cake",tags:["wall"],bans:["Dynamike","Juju","Edgar","Piper","Mico"],early:["Brock","Pearl","Belle","Squeak","Thunder Frogs","Vince"],late:["Mr. P","Barley","Willow","Sprout","Mortis","Edgar","Tick"],p:"Never 1st-pick Tick! Open with BF Brock (Rocket Fuel) or Pearl + Duo's Belle/Vince; pick throwers 4th–6th."},
+  {m:"bounty",id:15000005,n:"Shooting Star",tags:["open"],bans:["Piper","Mandy","Nani","Mr. P","Byron"],early:["Angelo","Brock","Pearl","Belle","Vince"],late:["Mr. P","Meeple","Sprout","Eve","Tick","Glowy"],p:"Angelo + BF Brock out-range the map; Duo adds Belle/Vince early or Mr. P late to drain sniper ammo."},
+
+  {m:"hotzone",id:15000292,n:"Dueling Beetles",tags:["wall","hotzone"],bans:["Bo","Juju","Doug","Jacky","Dynamike"],early:["Amber","Emz","Otis","Lou","Griff","Penny","Squeak"],late:["Nita","Rico","Colette","Barley","Thunder Frogs","Hank"],p:"2BF Emz + Free Amber + Max Otis lock the single zone alongside Duo's Lou; 2BF Nita excels late."},
+  {m:"hotzone",id:15000293,n:"Open Business",tags:["hotzone"],bans:["Bo","Juju","Doug","Mr. P","Cordelius"],early:["Amber","8-Bit","Emz","Otis","Lou","Squeak","Griff"],late:["Colette","Penny","Barley","Nita","Thunder Frogs","Spike"],p:"BF 8-Bit + 2BF Emz + Max Otis + Free Amber paired with Duo's Lou wins every mid-range zone fight."},
+  {m:"hotzone",id:15000294,n:"Parallel Plays",tags:["wall","hotzone"],bans:["Juju","Doug","Jacky","Berry","Bo"],early:["Rico","Emz","Nita","Lou","Griff","Gale","Thunder Frogs"],late:["Otis","Hank","Barley","Willow","Amber","Frank"],p:"Your BF Rico, 2BF Emz, and 2BF Nita dominate this walled split-zone map with Duo's Lou/Gale."},
+  {m:"hotzone",id:15000300,n:"Ring of Fire",tags:["open","hotzone"],bans:["Bo","Mr. P","Byron","Piper","Cordelius"],early:["8-Bit","Amber","Otis","Lou","Squeak","Penny","Belle"],late:["Emz","Colette","Vince","Pearl","Griff","Glowy"],p:"BF 8-Bit (Boosted Booster) + Max Otis + Free Amber + Duo's Lou/Squeak controls the entire open ring."},
+
+  {m:"knockout",id:15000368,n:"Belle's Rock",tags:["wall","knockout"],bans:["Piper","Mandy","Dynamike","Mr. P","Kit"],early:["Brock","Pearl","Angelo","Belle","Vince","Squeak"],late:["Otis","Mr. P","Sprout","Meeple","Barley","Willow","Mortis","Tick"],p:"Never 1st-pick Tick! Open with BF Brock (Rocket Fuel)/Pearl + Belle; lock Max Otis 4th–6th vs Kit/divers."},
+  {m:"knockout",id:15000440,n:"Flaring Phoenix",tags:["open","knockout"],bans:["Piper","Mandy","Byron","Mr. P","Nani"],early:["Brock","Pearl","Angelo","Belle","Vince","Squeak"],late:["Otis","Mr. P","Meeple","Sprout","Edgar","Tick"],p:"BF Brock + Pearl/Angelo anchor mid; drop Max Otis late vs assassins or Duo's Mr. P vs snipers."},
+  {m:"knockout",id:15000548,n:"New Horizons",tags:["open","knockout"],bans:["Piper","Mandy","Nani","Byron","Mr. P"],early:["Angelo","Brock","Pearl","Belle","Vince","Squeak"],late:["Mr. P","Eve","Meeple","Sprout","Glowy","Tick"],p:"Angelo + BF Brock abuse water angles; Duo pairs with Belle/Vince or late-picks Mr. P."},
+  {m:"knockout",id:15000548,n:"Out in the Open",tags:["open","knockout"],bans:["Piper","Mandy","Nani","Byron","Mr. P"],early:["Angelo","Brock","8-Bit","Pearl","Belle","Vince"],late:["Mr. P","Eve","Meeple","Sprout","Glowy"],p:"Pure range superiority: Angelo + BF Brock/8-Bit + Duo's Belle/Vince, with Mr. P late."}
+];
+
+// Enemy Counter Knowledge Base (Mythic-Legendary Threats + Meta Pool)
+// roles: tank, assassin, sniper, thrower, spawner, controller
+// weakTo: brawlers from combined You+Duo pool that directly counter this enemy
+// punishes: brawlers from You+Duo pool that should NOT be drafted into this enemy
+const ENEMIES = [
+  // Tanks
+  {n:"Frank", r:"tank", weakTo:["Colette","Gale","Lou","Chester","Emz","Otis","Griff","Amber","Surge"], punishes:["Tick","Sprout","Mortis","Meeple"], note:"Massive HP feeds Colette/Lou/Chester Supers and gets melted by Emz/Gale."},
+  {n:"Doug", r:"tank", weakTo:["Emz","Gale","Lou","Colette","Chester","Otis","Amber","Griff","Surge"], punishes:["Mortis","Edgar","Bibi"], note:"Zero range—Gale/Lou/Emz/Amber farm Supers and deny revive pushes."},
+  {n:"Jacky", r:"tank", weakTo:["Colette","Gale","Lou","Chester","Emz","Otis","Griff","Amber","Meeple","Surge"], punishes:["Mortis","Edgar","Sprout","Tick"], note:"Walk-up tank shut down by Gale/Emz/Colette/Otis; Meeple shoots through her walls."},
+  {n:"El Primo", r:"tank", weakTo:["Colette","Gale","Lou","Chester","Emz","Otis","Griff","Surge","Amber"], punishes:["Frank","Bibi","Tick","Sprout"], note:"Free Super battery for Colette/Otis/Lou; Gale Twister & Otis silence cancel his jump."},
+  {n:"Bibi", r:"tank", weakTo:["Gale","Lou","Chester","Emz","Otis","Colette","Griff","Surge","Amber"], punishes:["Tick","Sprout","Barley"], note:"Interrupt her swing and slow her approach with Gale/Lou/Emz/Otis."},
+  {n:"Hank", r:"tank", weakTo:["Colette","Gale","Lou","Griff","Brock","Otis","Chester","Emz","Amber"], punishes:["Mr. P","Tick","Sprout","Penny"], note:"Break his walls with Griff/Brock, or cancel his bubble charge with Lou/Gale/Otis."},
+  {n:"Darryl", r:"tank", weakTo:["Gale","Otis","Chester","Colette","Lou","Emz","Griff","Surge"], punishes:["Tick","Sprout","Belle","Brock","8-Bit"], note:"Hold Otis silence or Gale Twister for his roll-in; Chester/Griff shred him point-blank."},
+  {n:"Rosa", r:"tank", weakTo:["Amber","Emz","Gale","Lou","Colette","Chester","Griff","Otis"], punishes:["Mortis","Edgar","Nita"], note:"Amber burns her bushes permanently; Colette & Emz melt through her shield."},
+  {n:"Bull", r:"tank", weakTo:["Colette","Gale","Chester","Griff","Lou","Otis","Emz","Surge"], punishes:["Mortis","Edgar","Tick"], note:"Otis silence & Gale slow stop his charge; Colette/Griff/Chester delete him up close."},
+  {n:"Buster", r:"tank", weakTo:["Colette","Gale","Lou","Chester","Emz","Otis","Griff","Nita","Barley"], punishes:["8-Bit","Brock","Angelo","Belle"], note:"Pierce or ignore his shield with Emz/Amber/Nita/Barley, or freeze/push with Lou/Gale."},
+
+  // Assassins & Divers
+  {n:"Edgar", r:"assassin", weakTo:["Otis","Gale","Chester","Surge","Griff","Emz","Pearl","Rico","Colette"], punishes:["Tick","Sprout","Barley","Willow","Mr. P","8-Bit"], note:"Hold Otis Super, Gale Twister, or Surge jump to instantly delete him on landing."},
+  {n:"Mortis", r:"assassin", weakTo:["Otis","Gale","Chester","Surge","Griff","Pearl","Rico","Emz","Nita","Colette"], punishes:["Tick","Sprout","Barley","Willow","Mr. P","Belle"], note:"Otis silence, Gale slow, and Chester/Griff burst punish every dash."},
+  {n:"Mico", r:"assassin", weakTo:["Otis","Pearl","Chester","Gale","Rico","Surge","Griff","Nita","Colette"], punishes:["Tick","Sprout","Meeple","Barley","Brock","Angelo"], note:"High-HP / instant-burst brawlers (Pearl, Otis, Chester, Rico) survive his jumps and counter-kill."},
+  {n:"Kit", r:"assassin", weakTo:["Otis","Gale","Chester","Pearl","Colette","Emz","Griff","Rico","Lou"], punishes:["Tick","Sprout","Belle","Angelo","Glowy"], note:"Otis silence completely shuts down Kit's jump/attach plays; Pearl & Chester burst him down."},
+  {n:"Melodie", r:"assassin", weakTo:["Otis","Gale","Lou","Chester","Emz","Colette","Griff","Surge","Rico"], punishes:["Tick","Sprout","8-Bit","Penny","Jessie"], note:"Otis silence stops her dashes; Gale/Lou/Chester punish her dive onto goals or the Heist safe."},
+  {n:"Shade", r:"assassin", weakTo:["Otis","Gale","Lou","Chester","Griff","Brock","Emz","Amber","Hank"], punishes:["Meeple","Tick","Sprout","Barley","Mr. P"], note:"Break Shade's walls with Griff/Brock or silence/freeze him with Otis/Lou/Gale."},
+  {n:"Lily", r:"assassin", weakTo:["Otis","Gale","Chester","Pearl","Griff","Surge","Rico","Emz","Nita"], punishes:["Meeple","Tick","Sprout","Belle","Brock"], note:"Stay grouped; Otis silence, Gale Twister, and Chester burst punish her Shadow Realm ambush."},
+  {n:"Chuck", r:"assassin", weakTo:["Otis","Colette","Lou","Gale","Amber","8-Bit","Griff","Nita"], punishes:["Tick","Sprout","Mr. P"], note:"Out-race his Heist safe damage (Colette/Nita/8-Bit) or silence/freeze his posts with Otis/Lou."},
+  {n:"Nori", r:"assassin", weakTo:["Otis","Gale","Chester","Lou","Surge","Pearl","Griff","Emz"], punishes:["Tick","Sprout","Barley"], note:"Otis silence and Gale/Chester anti-dive completely shut down Nori's aggressive engage."},
+  {n:"Cordelius", r:"assassin", weakTo:["Otis","Gale","Amber","Emz","Pearl","Chester","Janet","Squeak","Griff"], punishes:["Frank","Bibi","8-Bit","Colette"], note:"Out-range him and clear bushes (Amber/Janet/Emz); Otis & Chester win 1v1s inside Shadow Realm."},
+  {n:"Leon", r:"assassin", weakTo:["Amber","Janet","Emz","Otis","Gale","Chester","Squeak","Nita","Pearl"], punishes:["Tick","Sprout","Belle","Brock"], note:"Vision gear + Amber/Janet/Emz/Squeak reveal his stealth; Nita bear tracks him."},
+  {n:"Kenji", r:"assassin", weakTo:["Otis","Gale","Chester","Lou","Griff","Emz","Surge","Colette"], punishes:["Tick","Sprout","Barley","Mr. P"], note:"Otis silence & Gale slow stop his lifesteal slashes; Chester/Griff burst him down."},
+  {n:"Buzz", r:"assassin", weakTo:["Gale","Otis","Surge","Chester","Griff","Emz","Colette","Rico"], punishes:["Tick","Sprout","8-Bit","Barley"], note:"Gale Twister, Surge Super, and Otis silence cancel Buzz's stun grapple."},
+  {n:"Fang", r:"assassin", weakTo:["Otis","Gale","Chester","Surge","Griff","Colette","Lou","Rico","Nita"], punishes:["Tick","Sprout","Belle","Mr. P"], note:"Otis silence stops Fang's team-wipe chain; Nita bear & Gale Twister block his dash."},
+
+  // Snipers & Marksmen
+  {n:"Piper", r:"sniper", weakTo:["Mr. P","Angelo","Belle","Brock","Pearl","Vince","Eve","Sprout","Tick","Spike"], punishes:["Nita","Emz","Frank","Bibi","Colette"], note:"Mr. P porters & Eve hatchlings drain her ammo; Angelo/Belle/Pearl out-trade her."},
+  {n:"Mandy", r:"sniper", weakTo:["Mr. P","Angelo","Belle","Brock","Pearl","Vince","Sprout","Tick","Meeple","Mortis"], punishes:["8-Bit","Nita","Frank","Emz"], note:"Mr. P porters force her to waste shots; Sprout/Tick/Meeple pressure her stationary focus."},
+  {n:"Nani", r:"sniper", weakTo:["Mr. P","Eve","Angelo","Belle","Brock","Pearl","Sprout","Spike","Vince"], punishes:["8-Bit","Tick","Frank"], note:"Mr. P porters & Eve hatchlings block her 3-orb burst; Angelo/Pearl dodge and out-poke."},
+  {n:"Byron", r:"sniper", weakTo:["Mr. P","Angelo","Belle","Brock","Pearl","Vince","Mortis","Edgar","Meeple"], punishes:["Frank","Bibi","Nita"], note:"Mr. P porters absorb his single-shot darts; burst snipers (Angelo/Pearl/Brock) out-trade his heal."},
+  {n:"Angelo", r:"sniper", weakTo:["Mr. P","Belle","Brock","Pearl","Vince","Eve","Meeple","Sprout","Spike"], punishes:["Nita","Emz","Frank","Bibi","Colette"], note:"Mr. P porters & Eve pets waste his charged arrows; Belle/Vince/Pearl contest open lanes."},
+  {n:"Belle", r:"sniper", weakTo:["Mr. P","Angelo","Brock","Pearl","Vince","Sprout","Tick","Meeple","Mortis"], punishes:["Jessie","Nita","Penny","8-Bit"], note:"Mr. P drains her single shots; Angelo out-ranges her and throwers punish her low burst."},
+  {n:"Gus", r:"sniper", weakTo:["Mr. P","Angelo","Belle","Brock","Pearl","Vince","Colette","Meeple"], punishes:["Mortis","Edgar"], note:"Mr. P porters waste his shots; Angelo/Belle/Vince out-range his shield."},
+  {n:"Brock", r:"sniper", weakTo:["Angelo","Belle","Mr. P","Pearl","Vince","Mortis","Carl","Gigi"], punishes:["Tick","Sprout","Barley","Hank","Rico"], note:"Angelo/Belle out-dodge his slow rockets; Mr. P drains his 4 ammo."},
+  {n:"Colt", r:"sniper", weakTo:["Angelo","Belle","Brock","Pearl","Vince","Spike","Squeak","Rico","Otis"], punishes:["Frank","Hank","8-Bit"], note:"Out-range him with Angelo/Belle/Brock or block bullets with Spike Life Plant."},
+
+  // Throwers
+  {n:"Dynamike", r:"thrower", weakTo:["Brock","Griff","Mortis","Edgar","Angelo","Carl","Gigi","Thunder Frogs"], punishes:["8-Bit","Frank","Hank","Mr. P"], note:"Break his walls immediately with Brock (Rocket Fuel) or Griff (Piggy Bank), or dive with Mortis/Edgar."},
+  {n:"Juju", r:"thrower", weakTo:["Brock","Griff","Amber","Angelo","Otis","Emz","Mortis","Vince","Thunder Frogs"], punishes:["Tick","Sprout","8-Bit","Frank"], note:"Open her walls/bushes with Brock/Griff/Amber; Otis & Emz handle Gris-Gris."},
+  {n:"Berry", r:"thrower", weakTo:["Brock","Griff","Amber","Lou","Emz","Otis","Vince","Angelo","Mortis"], punishes:["Frank","Bibi","Sandy"], note:"Break walls with Brock/Griff and out-DPS his healing puddles with Amber/Emz/Lou."},
+  {n:"Tick", r:"thrower", weakTo:["Mortis","Edgar","Brock","Griff","Angelo","Carl","Gigi","Pearl","Vince"], punishes:["8-Bit","Belle","Spike","Sprout"], note:"Free meal for Mortis/Edgar; Brock & Griff blow up his cover in 10 seconds."},
+  {n:"Sprout", r:"thrower", weakTo:["Mortis","Edgar","Brock","Griff","Carl","Angelo","Gigi","Mico"], punishes:["Belle","8-Bit","Spike","Mr. P"], note:"Wall-breakers (Brock/Griff) and divers (Mortis/Edgar/Carl) completely erase Sprout."},
+  {n:"Barley", r:"thrower", weakTo:["Brock","Griff","Mortis","Edgar","Carl","Angelo","Gigi","Thunder Frogs"], punishes:["8-Bit","Jessie","Penny","Frank"], note:"Open his cover with Brock/Griff or jump him with Mortis/Edgar/Carl."},
+  {n:"Willow", r:"thrower", weakTo:["Brock","Griff","Mortis","Edgar","Angelo","Belle","Pearl","Vince"], punishes:["Frank","Bibi","Hank"], note:"Destroy her walls with Brock/Griff and out-range her with snipers."},
+
+  // Spawners & Summoners
+  {n:"Mr. P", r:"spawner", weakTo:["Penny","Hank","Amber","Emz","Nita","Meeple","Carl","Edgar","Mortis","Otis"], punishes:["Piper","Angelo","Belle","Brock","Pearl","Tick"], note:"Penny splashes his porters, Hank bubbles hit his base through walls, and Amber/Emz/Nita/Meeple shred porters."},
+  {n:"Tara", r:"spawner", weakTo:["Amber","Emz","Nita","Penny","Squeak","Janet","Gale","Rico"], punishes:["Frank","Bibi","Colette","Pearl"], note:"Pierce her shadow clones instantly with Amber, Emz, Nita, or Penny."},
+  {n:"Jessie", r:"spawner", weakTo:["Brock","Griff","Amber","Penny","Barley","Squeak","Belle","Otis","Nita"], punishes:["8-Bit","Mr. P"], note:"Break turret cover with Brock/Griff or out-range/splash it with Penny, Amber, or Barley."},
+  {n:"Penny", r:"spawner", weakTo:["Brock","Griff","Barley","Sprout","Amber","Otis","Vince","Angelo"], punishes:["Jessie","Mr. P","8-Bit","Nita"], note:"Destroy mortar cover with Brock/Griff or lob over walls with Barley/Sprout."},
+  {n:"Charlie", r:"spawner", weakTo:["Amber","Emz","Penny","Nita","Janet","Squeak","Brock","Otis"], punishes:["Mortis","Edgar","Frank","Bibi"], note:"Pierce her spiders effortlessly with Amber, Emz, Penny, or Nita."},
+
+  // Meta Controllers & Damage Dealers
+  {n:"Bo", r:"controller", weakTo:["Amber","Emz","Otis","Rico","8-Bit","Vince","Gale","Chester","Squeak"], punishes:["Frank","Bibi","Sandy"], note:"Amber burns his bushes; Otis, Emz, and 8-Bit out-trade him at mid-range."},
+  {n:"Crow", r:"controller", weakTo:["Belle","Angelo","Brock","Pearl","Mr. P","Vince","8-Bit","Otis","Squeak"], punishes:["Frank","Bibi","Nita","Emz"], note:"Out-range him with Belle/Angelo/Brock/Pearl or overwhelm his low HP with Mr. P."},
+  {n:"Surge", r:"controller", weakTo:["Mr. P","Otis","Amber","Emz","Belle","Angelo","Squeak","Vince","Spike"], punishes:["Edgar","Mortis","Frank","Bibi","Nita"], note:"Never feed him Stage 2—outrange him with Amber, Otis, Belle, or drain his ammo with Mr. P."},
+  {n:"Amber", r:"controller", weakTo:["Angelo","Belle","Brock","Meeple","Pearl","Vince","Otis","8-Bit","Lou"], punishes:["Nita","Frank","Bibi","Tara"], note:"Out-range her flame stream with Angelo/Belle/Brock/8-Bit, or poke through walls with Meeple."},
+  {n:"Lou", r:"controller", weakTo:["Amber","Brock","Angelo","Belle","Vince","Otis","Squeak","Barley","Sprout"], punishes:["Frank","Bibi","Hank","Carl","Nita"], note:"Out-range his cones or deny his zone with Amber, Brock, Squeak, or throwers."},
+  {n:"Gale", r:"controller", weakTo:["Angelo","Belle","Brock","Amber","8-Bit","Vince","Squeak","Otis","Barley"], punishes:["Frank","Bibi","Edgar","Mortis","Nita"], note:"Don't draft melee into Gale—outrange him cleanly with Amber, 8-Bit, Belle, or Brock."},
+  {n:"Chester", r:"controller", weakTo:["Angelo","Belle","Brock","Amber","Otis","Vince","Squeak","8-Bit","Lou"], punishes:["Frank","Bibi","Edgar","Mortis","Nita"], note:"Stay outside his 4-bell burst range using Amber, Otis, 8-Bit, or long-range snipers."},
+  {n:"Emz", r:"controller", weakTo:["Angelo","Belle","Brock","8-Bit","Amber","Vince","Otis","Barley","Sprout"], punishes:["Frank","Bibi","Nita","Hank"], note:"Out-range her spray sweet-spot with 8-Bit, Brock, Angelo, or poke over walls with Barley/Sprout."},
+  {n:"Rico", r:"controller", weakTo:["Brock","Griff","Barley","Sprout","Willow","Amber","Otis","Squeak"], punishes:["Nita","Emz","Bibi","Frank"], note:"Open his bounce walls immediately with Brock (Rocket Fuel) or Griff (Piggy Bank)."},
+  {n:"Spike", r:"controller", weakTo:["Belle","Angelo","Brock","Barley","Sprout","Amber","Otis","Squeak","Vince"], punishes:["Frank","Bibi","Hank"], note:"Out-range Curveball with Belle/Angelo/Brock or punish his low HP over walls."},
+  {n:"Squeak", r:"controller", weakTo:["Angelo","Belle","Brock","Mortis","Edgar","Otis","Pearl","Vince"], punishes:["8-Bit","Jessie","Penny"], note:"Burst him down before blobs detonate (Pearl/Mortis/Edgar) or out-range him."},
+  {n:"Thunder Frogs", r:"controller", weakTo:["Brock","Griff","Angelo","Belle","Vince","Otis","Amber","Pearl"], punishes:["Meeple","Tick","8-Bit"], note:"Open choke walls with Brock/Griff and out-range their triangle traps."},
+  {n:"Vince", r:"controller", weakTo:["Angelo","Belle","Brock","Pearl","Otis","Mr. P","Amber"], punishes:["Meeple","Nita","Frank"], note:"Contest his range with Angelo/Belle/Pearl or silence his pressure with Otis."},
+  {n:"Nita", r:"controller", weakTo:["Amber","Emz","Otis","Griff","Gale","Lou","Meeple","Brock","Colette"], punishes:["Mortis","Mr. P","Belle"], note:"Shred Bruce fast with Emz, Amber, Griff, or Colette; Meeple shoots through her cover."},
+  {n:"Colette", r:"controller", weakTo:["Mr. P","Angelo","Belle","Brock","Amber","Otis","Barley","Sprout","Meeple"], punishes:["Frank","Bibi","Hank","Nita"], note:"Low-HP snipers, spawners (Mr. P), and throwers counter her percentage-based damage."},
+  {n:"Otis", r:"controller", weakTo:["Angelo","Belle","Brock","Mr. P","Barley","Sprout","Amber","Vince"], punishes:["Edgar","Mortis","Kit","Melodie","Frank"], note:"Out-range him with snipers/throwers or block his ink & Super with Mr. P porters."},
+  {n:"Pearl", r:"controller", weakTo:["Angelo","Belle","Brock","Mr. P","Lou","Otis","Vince","Colette"], punishes:["Mortis","Edgar","Mico","Tick"], note:"Out-range her with Angelo/Belle or drain her heat with Mr. P porters."},
+  {n:"8-Bit", r:"controller", weakTo:["Belle","Brock","Angelo","Barley","Sprout","Tick","Meeple","Squeak","Amber"], punishes:["Mortis","Edgar","Nita"], note:"Belle bounce & throwers punish his slow speed and turret clustering."},
+  {n:"Griff", r:"controller", weakTo:["Angelo","Belle","Brock","Amber","Otis","Lou","Vince","Barley","Sprout"], punishes:["Frank","Bibi","Rico","Hank"], note:"Out-range his coin spread with snipers, Amber, or throwers."}
+];
+
+const ENEMY_MAP = {};
+for (const e of ENEMIES) ENEMY_MAP[norm(e.n)] = e;
+
+// All playable brawlers in You + Duo combined pool
+const ALL_ROSTER_NAMES = [
+  "Amber","Angelo","Brock","8-Bit","Pearl","Rico","Colette","Emz","Jessie","Nita",
+  "Otis","Meeple","Thunder Frogs","Tick","Bibi","Frank","Glowy","Wendy","Edgar","Mortis","Gigi",
+  "Belle","Spike","Surge","Griff","Barley","Gale","Chester","Squeak","Hank","Penny",
+  "Janet","Willow","Eve","Sandy","Carl","Vince","Sprout","Mr. P","Lou"
+];
+
+// Archetype fallback strengths for broad coverage
+const ROLE_COUNTERS = {
+  tank: ["Colette","Gale","Lou","Chester","Emz","Otis","Griff","Amber","Surge"],
+  assassin: ["Otis","Gale","Chester","Surge","Griff","Emz","Pearl","Rico","Colette"],
+  sniper: ["Mr. P","Angelo","Belle","Brock","Pearl","Vince","Eve","Sprout","Meeple"],
+  thrower: ["Brock","Griff","Mortis","Edgar","Angelo","Carl","Gigi","Thunder Frogs"],
+  spawner: ["Penny","Amber","Emz","Nita","Hank","Squeak","Janet"],
+  controller: ["Angelo","Belle","Brock","Vince","Otis","Amber","Pearl"]
+};
+
+// State
+let curView = "counter";
+let curOwner = "all";
+let curMode = "all";
+let guideQuery = "";
+let selectedMapName = MAPS[0].n;
+let selectedEnemies = [];
+let enemyRoleFilter = "all";
+let enemyQuery = "";
+
+function getIcon(n) {
+  const k = norm(n);
+  return dynIcons[k] || (IDS[k] ? `https://cdn.brawlify.com/brawlers/borderless/${IDS[k]}.png` : "");
+}
+
+function getMapImg(m) {
+  const k = norm(m.n);
+  return dynMaps[k] || `https://cdn.brawlify.com/maps/regular/${m.id}.png`;
+}
+
+function getGearUrl(g) {
+  const id = GEAR_IDS[norm(g)];
+  return id ? `https://cdn.brawlify.com/gears/regular/${id}.png` : "";
+}
+
+function getModeObj(id) {
+  return MODES.find(x => x.id === id) || MODES[0];
+}
+
+function badgeHtml(k) {
+  const mb = MY_BADGE[k];
+  if (!mb) return "";
+  const cls = mb.startsWith("⚡") ? "bftag" : mb === "HC" ? "hctag" : "lvtag";
+  return `<span class="${cls}">${mb}</span>`;
+}
+
+function ownerBadgeHtml(ow) {
+  if (ow === "both") return `<span class="otag t-both">Both</span>`;
+  if (ow === "me") return `<span class="otag t-me">You</span>`;
+  if (ow === "duo") return `<span class="otag t-duo">Duo</span>`;
+  return "";
+}
+
+function keepOwner(name) {
+  if (curOwner === "all") return true;
+  const ow = getOwner(name);
+  return curOwner === "me" ? (ow === "me" || ow === "both") : (ow === "duo" || ow === "both");
+}
+
+function chipHtml(n, mn, isBan) {
+  const k = norm(n), u = getIcon(n), sn = n.replace(/'/g, "\\'"), sm = mn.replace(/'/g, "\\'"), ow = getOwner(n);
+  const cls = isBan ? "o-ban" : (ow === "both" ? "o-both" : ow === "me" ? "o-me" : "o-duo");
+  const tag = isBan ? "" : ownerBadgeHtml(ow);
+  const bBadge = isBan ? "" : badgeHtml(k);
+  const av = u
+    ? `<img src="${u}" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'" alt="">`
+    : `<span class="ini">${n.slice(0, 2).toUpperCase()}</span>`;
+  return `<button type="button" class="chip ${cls}" onclick="showBuild('${sn}','${sm}',${isBan})">${av}${n}${tag}${bBadge}</button>`;
+}
+
+// Compute effective build for a brawler given a map AND selected enemy brawlers
+function computeBuild(bName, mapObj, enemies = []) {
+  const k = norm(bName);
+  const base = BUILDS[k];
+  if (!base) return null;
+
+  let sp = base.sp, spN = base.spN || "", gd = base.gd, gdN = base.gdN || "", gr = [...base.gr], tip = base.tip;
+  let swapReason = "";
+
+  // Map-tag overrides
+  for (const t of (mapObj.tags || [])) {
+    if (base[t]) {
+      if (base[t].sp) { sp = base[t].sp; spN = base[t].spN || ""; }
+      if (base[t].gd) { gd = base[t].gd; gdN = base[t].gdN || ""; }
+      if (base[t].gr) gr = [...base[t].gr];
+      if (base[t].tip) tip = base[t].tip;
+    }
+  }
+
+  // Dynamic matchup-specific build swaps
+  if (enemies.length) {
+    const enemyObjs = enemies.map(en => ENEMY_MAP[norm(en)]).filter(Boolean);
+    const hasAssassin = enemyObjs.some(e => e.r === "assassin");
+    const hasTank = enemyObjs.some(e => e.r === "tank");
+    const hasThrower = enemyObjs.some(e => e.r === "thrower");
+    const hasWallAbuser = hasThrower || enemies.some(e => ["Rico","Hank","Shade"].includes(e));
+
+    if (k === "brock") {
+      if (hasWallAbuser) {
+        gd = "Rocket Fuel";
+        gdN = "(Matchup swap: blow up enemy cover!)";
+        swapReason = "Swapped to Rocket Fuel to break cover vs throwers/wall-abusers";
+      } else if (hasAssassin) {
+        gd = "Rocket Laces";
+        gdN = "(Matchup swap: jump escape vs assassins!)";
+        swapReason = "Swapped to Rocket Laces to escape diving assassins";
+      }
+    } else if (k === "amber" && hasAssassin) {
+      gd = "Dancing Flames";
+      gdN = "(Matchup swap: anti-assassin burst!)";
+      swapReason = "Swapped to Dancing Flames to punish diving assassins";
+    } else if (k === "meeple" && (hasAssassin || hasTank)) {
+      gd = "Ragequit";
+      gdN = "(Matchup swap: stun-knockback vs dive!)";
+      swapReason = "Swapped to Ragequit to peel tanks/assassins";
+    } else if (k === "barley" && hasAssassin) {
+      gd = "Sticky Syrup Mixer";
+      gdN = "(Matchup swap: slow divers!)";
+      swapReason = "Swapped to Sticky Syrup Mixer to survive assassins";
+    } else if (k === "colette" && !mapObj.tags.includes("heist")) {
+      if (hasTank) {
+        sp = "Mass Tax";
+        spN = "(⚡SP BF: 30% shield + steals 33% ammo vs tanks!)";
+        gd = "Gotcha!";
+        gdN = "(⚡Gadget BF: overheal sustain vs tanks)";
+        swapReason = "Mass Tax (33% ammo steal) + Gotcha! out-sustains heavy tanks";
+      } else if (hasWallAbuser) {
+        sp = "Push It";
+        spN = "(⚡SP BF: faster Super dash!)";
+        gd = "Na-ah!";
+        gdN = "(⚡Gadget BF: pierces walls vs squishies!)";
+        swapReason = "Swapped to Push It + Na-ah! to pierce walls vs squishy/thrower comps";
+      }
+    } else if (k === "carl" && enemies.some(e => ["Gale","Lou","Chester"].includes(e))) {
+      gd = "Heat Ejector";
+      gdN = "(Matchup swap: avoid flying into CC!)";
+      swapReason = "Swapped to Heat Ejector vs Gale/Lou/Chester CC";
+    } else if (k === "nita" && hasAssassin && !mapObj.tags.includes("heist")) {
+      gd = "Bear Paws";
+      gdN = "(⚡Gadget BF: stun divers + 50% bear burst!)";
+      swapReason = "Swapped to Bear Paws to stun diving assassins";
+    }
+  }
+
+  return { sp, spN, gd, gdN, gr, tip, swapReason };
+}
+
+// Instant Counter Scoring Engine
+function rankCounters(mapObj, enemies) {
+  const results = [];
+  const earlySet = new Set(mapObj.early.map(norm));
+  const lateSet = new Set(mapObj.late.map(norm));
+  const enemyObjs = enemies.map(en => ENEMY_MAP[norm(en)]).filter(Boolean);
+
+  for (const bName of ALL_ROSTER_NAMES) {
+    if (!keepOwner(bName)) continue;
+    const k = norm(bName);
+    // Don't recommend a brawler already picked by enemy
+    if (enemies.some(e => norm(e) === k)) continue;
+
+    let score = 0;
+    const reasons = [];
+    const warnings = [];
+
+    // 1. Map viability
+    const isEarly = earlySet.has(k);
+    const isLate = lateSet.has(k);
+    if (isEarly) {
+      score += 28;
+    } else if (isLate) {
+      score += 20;
+    } else {
+      // Penalize off-map picks heavily (e.g. Nita on open sniper maps)
+      if (mapObj.tags.includes("open") && ["nita","bibi","frank","edgar","mortis","hank"].includes(k)) {
+        score -= 40;
+      } else {
+        score -= 8;
+      }
+    }
+
+    // 2. Direct & Role Matchups against each selected enemy
+    let directHits = 0;
+    for (const e of enemyObjs) {
+      const weakIdx = e.weakTo.findIndex(w => norm(w) === k);
+      if (weakIdx !== -1) {
+        directHits++;
+        // Higher bonus for top-listed direct counters
+        const posBonus = Math.max(18, 34 - weakIdx * 2);
+        score += posBonus;
+        reasons.push(`Counters <strong>${e.n}</strong>`);
+      } else {
+        const rc = ROLE_COUNTERS[e.r] || [];
+        if (rc.some(w => norm(w) === k)) {
+          score += 10;
+          reasons.push(`Good vs ${e.r}s (${e.n})`);
+        }
+      }
+
+      if (e.punishes.some(p => norm(p) === k)) {
+        score -= 36;
+        warnings.push(`⚠️ Countered by ${e.n}`);
+      }
+    }
+
+    // Multi-counter synergy bonus
+    if (directHits >= 2) score += 16;
+    if (directHits === 3) score += 14;
+
+    // 3. Personal Account Power Priority (Your Buffies / HC / Free)
+    const mb = MY_BADGE[k];
+    if (mb === "⚡2BF") score += 9;
+    else if (mb === "⚡BF" || mb === "⚡1BF") score += 6;
+    else if (mb === "HC" || mb === "Free") score += 4;
+
+    // Only keep viable positive counters
+    if (score >= 22 && (directHits > 0 || isEarly || isLate)) {
+      const build = computeBuild(bName, mapObj, enemies);
+      results.push({
+        name: bName,
+        key: k,
+        owner: getOwner(bName),
+        score,
+        directHits,
+        isEarly,
+        isLate,
+        reasons,
+        warnings,
+        build
+      });
+    }
+  }
+
+  results.sort((a, b) => b.score - a.score);
+  return results.slice(0, 8);
+}
+
+// Render abilities inside build modal
+function renderAbility(type, name, note, bKey) {
+  let realName = name, url = "";
+  const meta = brawlerMeta[bKey];
+  if (name === "Auto" && meta) {
+    const arr = type === "sp" ? meta.sp : meta.gd;
+    if (arr && arr[0]) { realName = arr[0].name; url = arr[0].imageUrl; }
+  } else {
+    url = (type === "sp" ? spIcons[norm(name)] : gdIcons[norm(name)]) || "";
+  }
+  const iconHtml = url
+    ? `<img class="item-icon" src="${url}" referrerpolicy="no-referrer" onerror="this.style.display='none'" alt="">`
+    : `<span class="item-badge ${type === 'sp' ? 'badge-sp' : 'badge-gd'}">${type === 'sp' ? '⭐' : '🔧'}</span>`;
+  return `<div class="item-row">${iconHtml}<div class="item-txt">${realName} <span style="color:#94a3b8;font-weight:500;font-size:.81rem">${note || ""}</span></div></div>`;
+}
+
+function renderGears(arr) {
+  return arr.map(g => {
+    const u = getGearUrl(g);
+    return `<span class="gear-pill">${u ? `<img src="${u}" referrerpolicy="no-referrer" onerror="this.style.display='none'" alt="">` : `⚙️`}${g}</span>`;
+  }).join("");
+}
+
+function showBuild(bName, mapName, isBan, useActiveEnemies = false) {
+  const m = MAPS.find(x => x.n === mapName) || { n: mapName, tags: [] };
+  const k = norm(bName), ow = getOwner(bName), mb = MY_BADGE[k];
+  const img = document.getElementById("bImg"), url = getIcon(bName);
+  if (url) { img.src = url; img.style.display = "block"; } else { img.style.display = "none"; }
+
+  const owTxt = isBan ? " (Ban Target)" : ow === "both" ? " (Both — Swap OK)" : ow === "me" ? " (You)" : ow === "duo" ? " (Duo Partner)" : "";
+  document.getElementById("bName").textContent = bName + (mb && !isBan ? " [" + mb + "]" : "") + owTxt;
+  document.getElementById("bMap").textContent = "Map: " + m.n + (m.tags.length ? " (" + m.tags.join(", ") + ")" : "");
+
+  const computed = computeBuild(bName, m, useActiveEnemies ? selectedEnemies : []);
+  if (computed) {
+    document.getElementById("bSp").innerHTML = renderAbility("sp", computed.sp, computed.spN, k);
+    document.getElementById("bGd").innerHTML = renderAbility("gd", computed.gd, computed.gdN, k);
+    document.getElementById("bGr").innerHTML = renderGears(computed.gr);
+    document.getElementById("bTip").textContent = "💡 " + (computed.swapReason ? computed.swapReason + ". " : "") + computed.tip;
+  } else {
+    const meta = brawlerMeta[k];
+    const sp0 = (meta && meta.sp && meta.sp[0]) ? meta.sp[0].name : "Standard Ranked Star Power";
+    const gd0 = (meta && meta.gd && meta.gd[0]) ? meta.gd[0].name : "Utility / Defense Gadget";
+    const defGears = m.tags.includes("bush") ? ["Vision", "Damage"] : ["Damage", "Shield"];
+    document.getElementById("bSp").innerHTML = renderAbility("sp", sp0, isBan ? "(Ban priority)" : "", k);
+    document.getElementById("bGd").innerHTML = renderAbility("gd", gd0, "", k);
+    document.getElementById("bGr").innerHTML = renderGears(defGears);
+    const enemyInfo = ENEMY_MAP[k];
+    document.getElementById("bTip").textContent = isBan
+      ? `💡 ${bName} has high pick & win rate on ${m.n} in Mythic–Legendary. Ban it if neither of you plans to pick it.`
+      : (enemyInfo ? `💡 Counter tip vs ${bName}: ${enemyInfo.note}` : `💡 Adjust gadget and gears based on the enemy draft.`);
+  }
+  document.getElementById("buildModal").classList.add("open");
+}
+
+function zoomMap(u, t) {
+  document.getElementById("mImg").src = u;
+  document.getElementById("mTit").textContent = t;
+  document.getElementById("imgModal").classList.add("open");
+}
+
+// Jump from 24-Map Guide to Live Counter Picker with map pre-selected
+function openCounterForMap(mapName) {
+  selectedMapName = mapName;
+  document.getElementById("mapSelect").value = mapName;
+  selectedEnemies = [];
+  switchView("counter");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function toggleEnemy(enemyName) {
+  const idx = selectedEnemies.indexOf(enemyName);
+  if (idx !== -1) {
+    selectedEnemies.splice(idx, 1);
+  } else {
+    if (selectedEnemies.length >= 3) {
+      selectedEnemies.shift();
+    }
+    selectedEnemies.push(enemyName);
+  }
+  renderCounterView();
+}
+
+function populateMapSelect() {
+  const sel = document.getElementById("mapSelect");
+  let html = "";
+  for (const md of MODES) {
+    html += `<optgroup label="${md.t}">`;
+    for (const m of MAPS.filter(x => x.m === md.id)) {
+      html += `<option value="${m.n}">${m.n}</option>`;
+    }
+    html += `</optgroup>`;
+  }
+  sel.innerHTML = html;
+  sel.value = selectedMapName;
+}
+
+function renderCounterView() {
+  const mapObj = MAPS.find(x => x.n === selectedMapName) || MAPS[0];
+  const md = getModeObj(mapObj.m);
+  const mu = getMapImg(mapObj);
+  const sm = mapObj.n.replace(/'/g, "\\'");
+
+  // Map Preview
+  document.getElementById("mapPreview").innerHTML = `
+    <div class="thumb" onclick="zoomMap('${mu}','${sm}')">
+      <img src="${mu}" referrerpolicy="no-referrer" alt="${mapObj.n}">
+    </div>
+    <div class="info">
+      <span class="mode-pill ${md.c}">${md.t}</span>
+      <div class="mname">${mapObj.n}</div>
+      <div class="mplan">${mapObj.p}</div>
+    </div>
+  `;
+
+  // Recommended Bans for this map
+  document.getElementById("mapBansBox").innerHTML = `
+    <div class="lbl l-ban">🚫 Recommended Bans on ${mapObj.n} (Pick 2)</div>
+    <div class="chips">${mapObj.bans.map(b => chipHtml(b, mapObj.n, true)).join("")}</div>
+  `;
+
+  // Enemy Slots
+  let slotsHtml = "";
+  for (let i = 0; i < 3; i++) {
+    const en = selectedEnemies[i];
+    if (en) {
+      const u = getIcon(en);
+      const sn = en.replace(/'/g, "\\'");
+      slotsHtml += `
+        <button type="button" class="eslot filled" onclick="toggleEnemy('${sn}')" title="Tap to remove ${en}">
+          ${u ? `<img src="${u}" referrerpolicy="no-referrer" onerror="this.style.display='none'" alt="">` : `<span class="ini">${en.slice(0,2).toUpperCase()}</span>`}
+          <span class="eslot-name">${en}</span>
+          <span class="eslot-x">&times;</span>
+        </button>`;
+    } else {
+      slotsHtml += `<div class="eslot">Enemy ${i + 1}</div>`;
+    }
+  }
+  document.getElementById("enemySlots").innerHTML = slotsHtml;
+
+  // Enemy Pool
+  const eq = enemyQuery.trim().toLowerCase();
+  const filteredEnemies = ENEMIES.filter(e => {
+    if (enemyRoleFilter !== "all" && e.r !== enemyRoleFilter) return false;
+    if (eq && !e.n.toLowerCase().includes(eq) && !e.r.includes(eq)) return false;
+    return true;
+  });
+
+  // Sort: prioritize bans for the current map at the top when no search/filter active
+  const banSet = new Set(mapObj.bans.map(norm));
+  const sortedEnemies = [...filteredEnemies].sort((a, b) => {
+    const aSel = selectedEnemies.includes(a.n) ? 1 : 0;
+    const bSel = selectedEnemies.includes(b.n) ? 1 : 0;
+    if (aSel !== bSel) return bSel - aSel;
+    const aBan = banSet.has(norm(a.n)) ? 1 : 0;
+    const bBan = banSet.has(norm(b.n)) ? 1 : 0;
+    if (aBan !== bBan) return bBan - aBan;
+    return a.n.localeCompare(b.n);
+  });
+
+  document.getElementById("enemyPool").innerHTML = sortedEnemies.length
+    ? sortedEnemies.map(e => {
+        const isSel = selectedEnemies.includes(e.n);
+        const u = getIcon(e.n);
+        const sn = e.n.replace(/'/g, "\\'");
+        const av = u
+          ? `<img src="${u}" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.display='none'" alt="">`
+          : `<span class="ini">${e.n.slice(0, 2).toUpperCase()}</span>`;
+        return `<button type="button" class="chip ${isSel ? 'selected-enemy' : ''}" onclick="toggleEnemy('${sn}')">${av}${e.n}</button>`;
+      }).join("")
+    : `<span style="color:var(--subtle);font-size:.8rem;padding:8px">No matching enemy brawler.</span>`;
+
+  // Results Column
+  const resTitle = document.getElementById("resTitle");
+  const resSub = document.getElementById("resSub");
+  const resEl = document.getElementById("counterResults");
+
+  if (!selectedEnemies.length) {
+    resTitle.textContent = `Safe Early Picks (1st–3rd) — ${mapObj.n}`;
+    resSub.textContent = "Have 1st–3rd pick? Lock one of these safe openers. Or tap 1–3 enemy brawlers on the left for instant counterpicks.";
+    const eList = mapObj.early.filter(keepOwner);
+    const lList = mapObj.late.filter(keepOwner);
+    resEl.innerHTML = `
+      <div class="empty-counter" style="text-align:left">
+        <div class="lbl l-early">✅ Safe Early Picks (1st–3rd)</div>
+        <div class="chips" style="margin-bottom:14px">
+          ${eList.length ? eList.map(b => chipHtml(b, mapObj.n, false)).join("") : `<span style="color:var(--subtle);font-size:.8rem">No picks in this ownership filter</span>`}
+        </div>
+        <div class="lbl l-late">⚡ Situational Late / Counter Picks (4th–6th)</div>
+        <div class="chips">
+          ${lList.length ? lList.map(b => chipHtml(b, mapObj.n, false)).join("") : `<span style="color:var(--subtle);font-size:.8rem">No picks in this ownership filter</span>`}
+        </div>
+        <p style="margin-top:14px;margin-bottom:0;font-size:.79rem;color:var(--muted)">
+          💡 Tip: Tap any enemy brawler on the left (e.g., <strong>Frank</strong>, <strong>Kit</strong>, <strong>Piper</strong>, <strong>Mr. P</strong>) to immediately rank your best counters with auto-adjusted builds.
+        </p>
+      </div>
+    `;
+    return;
+  }
+
+  const ranked = rankCounters(mapObj, selectedEnemies);
+  resTitle.textContent = `Best Counters vs ${selectedEnemies.join(" + ")}`;
+  resSub.textContent = `Ranked for ${mapObj.n} (${md.t.replace(/^[^\s]+\s/, "")}) • Prioritizes your ⚡BF / HC pool & auto-swaps matchup gadgets. Tap any card for full build.`;
+
+  if (!ranked.length) {
+    resEl.innerHTML = `
+      <div class="empty-counter">
+        <h3>No strong counters in this filter</h3>
+        <p>Try switching the top ownership filter to <strong>All</strong> so your Duo Partner's pool is included.</p>
+      </div>`;
+    return;
+  }
+
+  resEl.innerHTML = `<div class="counter-list">${ranked.map((item, idx) => {
+    const u = getIcon(item.name);
+    const sn = item.name.replace(/'/g, "\\'");
+    const tier = idx === 0 || item.score >= 70
+      ? { txt: "S+ Counter", cls: "tier-s" }
+      : item.score >= 52
+        ? { txt: "Strong Counter", cls: "tier-a" }
+        : { txt: "Good Fit", cls: "tier-b" };
+    const mapFit = item.isEarly ? "Map Early Pick" : item.isLate ? "Map Late Pick" : "Counter Specialist";
+    const whyText = item.reasons.length
+      ? `${item.reasons.join(" • ")} <span style="color:var(--muted)">(${mapFit})</span>`
+      : `Strong ${mapFit.toLowerCase()} on ${mapObj.n}`;
+
+    const b = item.build;
+    const spDisplay = b ? (b.sp === "Auto" && brawlerMeta[item.key]?.sp?.[0]?.name ? brawlerMeta[item.key].sp[0].name : b.sp) : "";
+    const gdDisplay = b ? (b.gd === "Auto" && brawlerMeta[item.key]?.gd?.[0]?.name ? brawlerMeta[item.key].gd[0].name : b.gd) : "";
+
+    return `
+      <article class="ccard ${idx === 0 ? 'rank-1' : ''}" onclick="showBuild('${sn}','${sm}',false,true)">
+        <div class="ccard-top">
+          ${u ? `<img class="ccard-av" src="${u}" referrerpolicy="no-referrer" onerror="this.style.display='none'" alt="">` : `<span class="ini" style="width:46px;height:46px;border-radius:12px;font-size:.9rem">${item.name.slice(0,2).toUpperCase()}</span>`}
+          <div class="ccard-main">
+            <div class="ccard-title">
+              <span>#${idx + 1} ${item.name}</span>
+              ${ownerBadgeHtml(item.owner)}
+              ${badgeHtml(item.key)}
+              <span class="tier-badge ${tier.cls}">${tier.txt}</span>
+            </div>
+          </div>
+        </div>
+        <div class="ccard-why">${whyText}</div>
+        ${item.warnings.length ? `<div class="ccard-warn">${item.warnings.join(" • ")}</div>` : ""}
+        ${b ? `
+          <div class="build-strip">
+            <span class="bpill">⭐ ${spDisplay}</span>
+            <span class="bpill ${b.swapReason ? 'swap-highlight' : ''}">🔧 ${gdDisplay}</span>
+            <span class="bpill">⚙️ ${b.gr.join(" + ")}</span>
+          </div>
+        ` : ""}
+      </article>`;
+  }).join("")}</div>`;
+}
+
+function renderGuideView() {
+  const qq = guideQuery.trim().toLowerCase();
+  let h = "";
+  for (const md of MODES) {
+    if (curMode !== "all" && curMode !== md.id) continue;
+    const list = MAPS.filter(x => x.m === md.id && (!qq || [x.n, ...x.bans, ...x.early, ...x.late, x.p].join(" ").toLowerCase().includes(qq)));
+    if (!list.length) continue;
+
+    h += `<section class="msec"><div class="mhdr ${md.c}"><span>${md.t}</span><span>${list.length} Maps</span></div><div class="grid">`;
+    for (const x of list) {
+      const mu = getMapImg(x), sm = x.n.replace(/'/g, "\\'");
+      const eList = x.early.filter(keepOwner), lList = x.late.filter(keepOwner);
+      h += `
+        <article class="card">
+          <div class="top">
+            <div class="thumb" onclick="zoomMap('${mu}','${sm}')">
+              <img src="${mu}" referrerpolicy="no-referrer" loading="lazy" alt="${x.n}">
+            </div>
+            <div class="info">
+              <div class="mname-row">
+                <div class="mname">${x.n}</div>
+                <button type="button" class="btn-counter-sm" onclick="openCounterForMap('${sm}')">⚡ Counter</button>
+              </div>
+              <div class="mplan">${x.p}</div>
+            </div>
+          </div>
+          <div class="body">
+            <div class="box-ban">
+              <div class="lbl l-ban">🚫 Mythic–Legendary Bans (Pick 2)</div>
+              <div class="chips">${x.bans.map(b => chipHtml(b, x.n, true)).join("")}</div>
+            </div>
+            <div>
+              <div class="lbl l-early">✅ Safe Early Picks (1st–3rd)</div>
+              <div class="chips">${eList.length ? eList.map(b => chipHtml(b, x.n, false)).join("") : `<span style="color:var(--subtle);font-size:.78rem">No picks in this filter</span>`}</div>
+            </div>
+            <div>
+              <div class="lbl l-late">⚡ Late / Counter Picks (4th–6th)</div>
+              <div class="chips">${lList.length ? lList.map(b => chipHtml(b, x.n, false)).join("") : `<span style="color:var(--subtle);font-size:.78rem">No picks in this filter</span>`}</div>
+            </div>
+          </div>
+        </article>`;
+    }
+    h += `</div></section>`;
+  }
+  document.getElementById("guideApp").innerHTML = h || `<p style="text-align:center;color:var(--muted);padding:28px">No matching maps or brawlers.</p>`;
+}
+
+function renderAll() {
+  renderCounterView();
+  renderGuideView();
+}
+
+function switchView(view) {
+  curView = view;
+  document.querySelectorAll(".vtab").forEach(btn => {
+    const active = btn.dataset.view === view;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  document.getElementById("viewCounter").classList.toggle("hidden", view !== "counter");
+  document.getElementById("viewGuide").classList.toggle("hidden", view !== "guide");
+  renderAll();
+}
+
+// Event Listeners
+document.getElementById("viewSwitch").addEventListener("click", e => {
+  const btn = e.target.closest(".vtab");
+  if (!btn) return;
+  switchView(btn.dataset.view);
+});
+
+document.getElementById("otogs").addEventListener("click", e => {
+  const btn = e.target.closest(".otog");
+  if (!btn) return;
+  document.querySelectorAll(".otog").forEach(t => t.classList.remove("active"));
+  btn.classList.add("active");
+  curOwner = btn.dataset.o;
+  renderAll();
+});
+
+document.getElementById("mapSelect").addEventListener("change", e => {
+  selectedMapName = e.target.value;
+  renderCounterView();
+});
+
+document.getElementById("clearEnemies").addEventListener("click", () => {
+  selectedEnemies = [];
+  renderCounterView();
+});
+
+document.getElementById("enemySearch").addEventListener("input", e => {
+  enemyQuery = e.target.value;
+  renderCounterView();
+});
+
+document.getElementById("rolePills").addEventListener("click", e => {
+  const btn = e.target.closest(".rpill");
+  if (!btn) return;
+  document.querySelectorAll(".rpill").forEach(t => t.classList.remove("active"));
+  btn.classList.add("active");
+  enemyRoleFilter = btn.dataset.role;
+  renderCounterView();
+});
+
+document.getElementById("tabs").addEventListener("click", e => {
+  const btn = e.target.closest(".tab");
+  if (!btn) return;
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  btn.classList.add("active");
+  curMode = btn.dataset.m;
+  renderGuideView();
+});
+
+document.getElementById("srch").addEventListener("input", e => {
+  guideQuery = e.target.value;
+  renderGuideView();
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    document.getElementById("buildModal").classList.remove("open");
+    document.getElementById("imgModal").classList.remove("open");
+  }
+});
+
+// Initialize
+populateMapSelect();
+renderAll();
+
+// Optional background hydration for official Star Power & Gadget icons
+(async () => {
+  async function fj(p) {
+    for (const b of ["https://api.brawlapi.com", "about:invalid#zPythonSafez"]) {
+      try {
+        const r = await fetch(b + p);
+        if (r.ok) return await r.json();
+      } catch (_) {}
+    }
+    return null;
+  }
+  const [b, m] = await Promise.all([fj("/v1/brawlers"), fj("/v1/maps")]);
+  if (b && b.list) {
+    for (const x of b.list) {
+      if (!x.name) continue;
+      const k = norm(x.name);
+      dynIcons[k] = x.imageUrl2 || x.imageUrl;
+      brawlerMeta[k] = { sp: x.starPowers || [], gd: x.gadgets || [] };
+      for (const s of (x.starPowers || [])) if (s.name && s.imageUrl) spIcons[norm(s.name)] = s.imageUrl;
+      for (const g of (x.gadgets || [])) if (g.name && g.imageUrl) gdIcons[norm(g.name)] = g.imageUrl;
+    }
+  }
+  if (m && m.list) {
+    for (const x of m.list) {
+      if (x.name && x.imageUrl && !dynMaps[norm(x.name)]) dynMaps[norm(x.name)] = x.imageUrl;
+    }
+  }
+  renderAll();
+})();
+</script>
+</body>
+</html>
