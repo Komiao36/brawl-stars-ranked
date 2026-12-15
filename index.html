@@ -946,7 +946,7 @@
 
     .hidden { display: none !important; }
   </style>
-<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+</head>
 <body>
 <div class="wrap">
   <header class="app-header">
@@ -1331,17 +1331,17 @@ let enemyQuery = "";
 
 function getIcon(n) {
   const k = norm(n);
-  return dynIcons[k] || (IDS[k] ? `about:invalid#zPythonSafez` : "");
+  return dynIcons[k] || (IDS[k] ? `https://cdn.brawlify.com/brawlers/borderless/${IDS[k]}.png` : "");
 }
 
 function getMapImg(m) {
   const k = norm(m.n);
-  return dynMaps[k] || `about:invalid#zPythonSafez`;
+  return dynMaps[k] || `https://cdn.brawlify.com/maps/regular/${m.id}.png`;
 }
 
 function getGearUrl(g) {
   const id = GEAR_IDS[norm(g)];
-  return id ? `about:invalid#zPythonSafez` : "";
+  return id ? `https://cdn.brawlify.com/gears/regular/${id}.png` : "";
 }
 
 function getModeObj(id) {
@@ -1937,7 +1937,7 @@ renderAll();
 // Optional background hydration for official Star Power & Gadget icons
 (async () => {
   async function fj(p) {
-    for (const b of ["about:invalid#zPythonSafez", "about:invalid#zPythonSafez"]) {
+    for (const b of ["https://api.brawlapi.com"]) {
       try {
         const r = await fetch(b + p);
         if (r.ok) return await r.json();
